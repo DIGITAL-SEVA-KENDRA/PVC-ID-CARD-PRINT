@@ -515,32 +515,6 @@ function markPaymentDone(){
   document.getElementById('payDoneBtn').style.background = '#16a34a';
 }
 applySettings();updateBadge();
-  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycby5KzdDSHsXALuZTHzXaiErw00zUwXwS8wPf-wgyttc490ld04cNFqLJqJpEiGq5Bpxaw/exec";
-
-// ADMIN SAVE KORLE - Sheet e jabe
-async function saveSettingsLive(settings){
-  localStorage.setItem('settings', JSON.stringify(settings));
-  try{
-    await fetch(SCRIPT_URL, {
-      method: 'POST',
-      mode: 'no-cors',
-      body: JSON.stringify({action:'saveSettings', settings: settings})
-    });
-  }catch(e){}
-}
-
-// CUSTOMER SITE KHULLE - proti 5 sec por por check korbe
-async function loadSettingsLive(){
-  try{
-    const res = await fetch(SCRIPT_URL + '?t=' + Date.now());
-    const data = await res.json();
-    if(data && Object.keys(data).length > 0){
-      applySettings(data); // tomar ager apply korar function er nam ta ekhane bosabe
-    }
-  }catch(e){}
-}
-setInterval(loadSettingsLive, 5000);
-loadSettingsLive();
 </script>
 </body>
 </html>
