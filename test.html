@@ -13,7 +13,7 @@ async function testUp(){
   fd.append('file', file);
   fd.append('upload_preset', 'pvc_preset');
   try{
-    let res = await fetch('https://api.cloudinary.com/v1_1/cc1kjjq/auto/upload', {method:'POST', body: fd});
+    let res = await fetch('https://api.cloudinary.com/v1_1/cci1kjjq/auto/upload', {method:'POST', body: fd});
     let j = await res.json();
     document.getElementById('res').innerText = JSON.stringify(j, null, 2);
     alert('Result: ' + JSON.stringify(j));
