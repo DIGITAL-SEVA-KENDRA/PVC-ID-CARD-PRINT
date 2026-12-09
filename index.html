@@ -35,6 +35,7 @@ button:disabled{opacity:0.6;cursor:not-allowed}
 .admin-tab-btn.active{background:#0f172a !important;color:#fff !important}
 .admin-tab-content{display:none}
 .admin-tab-content.active-tab{display:block}
+.sync-dot{width:10px;height:10px;border-radius:50%;background:#16a34a;display:inline-block}
 </style>
 </head>
 <body>
@@ -100,7 +101,7 @@ button:disabled{opacity:0.6;cursor:not-allowed}
 <div id="statusResult"></div>
 </div>
 <div class="box" id="adminBox" style="display:none">
-<h2>🔐 অ্যাডমিন প্যানেল</h2>
+<h2>🔐 অ্যাডমিন প্যানেল <span style="font-size:12px;color:#16a34a"><span class="sync-dot"></span> Sync ON - সব ডিভাইসে একই থাকবে</span></h2>
 <div style="display:flex;gap:8px;align-items:center">
 <input id="adminPass" type="password" placeholder="অ্যাডমিন পাসওয়ার্ড" style="flex:1">
 <button onclick="togglePass('adminPass', this)" style="width:50px;background:#e2e8f0;font-size:18px;padding:12px 0">👁️</button>
@@ -116,7 +117,8 @@ button:disabled{opacity:0.6;cursor:not-allowed}
 <div id="tabOrders" class="admin-tab-content active-tab">
 <div class="admin-section">
 <h3 style="margin-top:0">📦 সব অর্ডার <span id="adminBadge"></span></h3>
-<button onclick="loadFromSheet()" style="background:#0ea5e9;color:#fff">🔄 রিফ্রেশ করে অর্ডার দেখুন</button>
+<p style="font-size:12px;color:#64748b">এখানে যা করবে - Delete / Payment / Print - সব Google Sheet এ যাবে, আর সব ডিভাইসে একই দেখাবে।</p>
+<button onclick="loadFromSheet(true)" style="background:#0ea5e9;color:#fff">🔄 রিফ্রেশ করে অর্ডার দেখুন - সব ডিভাইসের আপডেট আসবে</button>
 <button onclick="exportExcel()" style="background:#2563eb;color:#fff">📊 আপডেট গুগল শীট খুলুন</button>
 <div style="text-align:center;margin-top:10px">
 <button class="filter-btn" id="btnAll" onclick="setFilter('all')" style="background:#0f172a;color:#fff">সব দেখুন</button>
@@ -175,6 +177,7 @@ let currentFilter = 'all';
 let lastOrderedMobile = '';
 let isUploaded = false;
 let isOrdering = false;
+let syncTimer = null;
 function togglePass(id, btn){
   let input = document.getElementById(id);
   if(input.type === 'password'){ input.type = 'text'; btn.innerText = '🙈'; btn.style.background = '#facc15'; } else { input.type = 'password'; btn.innerText = '👁️'; btn.style.background = '#e2e8f0'; }
@@ -369,12 +372,14 @@ function checkStatus(){let m=document.getElementById('checkMobile').value.trim()
 let tapCount=0, tapTimer=null;
 function secretTap(){ tapCount++; clearTimeout(tapTimer); tapTimer=setTimeout(()=>{tapCount=0;},1500); if(tapCount>=5){ tapCount=0; showAdmin(); } }
 function showAdmin(){document.getElementById('adminBox').style.display='block';window.scrollTo(0,document.body.scrollHeight);}
-function logoutAdmin(){document.getElementById('adminBox').style.display='none';document.getElementById('adminControls').style.display='none';}
+function logoutAdmin(){document.getElementById('adminBox').style.display='none';document.getElementById('adminControls').style.display='none'; if(syncTimer) clearInterval(syncTimer); syncTimer=null;}
 function loginAdmin(){
   if(document.getElementById('adminPass').value!==settings.pass){alert('ভুল পাসওয়ার্ড');return;}
   document.getElementById('adminControls').style.display='block';
   applySettings();renderAdmin();updateBadge();showAdminTab('orders');
-  if(SCRIPT_URL && !SCRIPT_URL.includes("PASTE")){ loadFromSheet(); }
+  loadFromSheet(true);
+  if(syncTimer) clearInterval(syncTimer);
+  syncTimer = setInterval(()=>{ loadFromSheet(false); }, 15000);
 }
 if(window.location.hash==='#admin'){ setTimeout(showAdmin,500); }
 function updateBadge(){let el = document.getElementById('adminBadge');if(!el) return;let unseen = orders.filter(o=>!o.seen).length;el.innerText = unseen>0 ? `🔴 ${unseen} নতুন` : '';}
@@ -417,7 +422,7 @@ function renderAdmin(){
       <button onclick="setPrint(${realIdx},'NO')" style="background:${o.print==='NO'?'#dc2626':'#e2e8f0'};color:${o.print==='NO'?'#fff':'#000'}">না ❌</button>
       </div>
     </div>
-    <button onclick="deleteOrder(${realIdx})" style="background:#dc2626;color:#fff">🗑️ ডিলিট</button></div>`;
+    <button onclick="deleteOrder(${realIdx})" style="background:#dc2626;color:#fff">🗑️ ডিলিট - সব ডিভাইস থেকে মুছবে</button></div>`;
   });
   document.getElementById('adminList').innerHTML=h;
 }
@@ -426,26 +431,43 @@ function markPending(i){ orders[i].status='Pending'; saveOrders(); renderAdmin()
 function setPayment(i,val){
   orders[i].payment=val;
   saveOrders(); renderAdmin(); updateBadge();
-  alert(val==='YES' ? '✅ Payment YES - Sheet eo ekoi row te update hobe' : '❌ Payment NO');
+  alert(val==='YES' ? '✅ Payment YES - সব ডিভাইসে আপডেট হয়ে যাবে' : '❌ Payment NO');
   sendToSheet({action:'updatePayment', id:orders[i].id, payment:val});
 }
 function setPrint(i,val){
   orders[i].print=val;
   saveOrders(); renderAdmin(); updateBadge();
-  alert(val==='YES' ? '✅ Print YES - Sheet eo ekoi row te update hobe' : '❌ Print NO');
+  alert(val==='YES' ? '✅ Print YES - সব ডিভাইসে আপডেট হয়ে যাবে' : '❌ Print NO');
   sendToSheet({action:'updatePrint', id:orders[i].id, print:val});
 }
-function deleteOrder(i){if(!confirm('ডিলিট করবো?'))return;orders.splice(i,1);saveOrders();renderAdmin(); updateBadge();}
-async function loadFromSheet(){
-  if(!SCRIPT_URL || SCRIPT_URL.includes("PASTE")){alert('আগে SCRIPT_URL বসাও!');return;}
-  try{ 
-    let res = await fetch(SCRIPT_URL); let rows = await res.json(); 
-    let sheetOrders=[]; 
-    for(let i=1;i<rows.length;i++){let r=rows[i]; if(!r[0]) continue; sheetOrders.push({id:r[0],tokenNo:r[1],name:r[2],mobile:String(r[3]),count:r[4],total:r[5],date:r[6],fileLink:r[7],fileName:r[7]||'ড্রাইভে আছে',payment:r[8]||'PENDING_CHECK',print:r[10]||'NO',downloaded:false,status:r[9]||'Pending',seen:true});} 
-    let merged=[...orders]; 
-    sheetOrders.forEach(so=>{let ex=merged.find(m=>m.id===so.id); if(!ex) merged.push(so); else { ex.payment=so.payment; ex.status=so.status; ex.print=so.print; if(so.fileLink) ex.fileLink=so.fileLink; }}); 
-    orders=merged; saveOrders(); renderAdmin(); updateBadge(); alert('শীট থেকে এসেছে!'); 
-  }catch(e){alert('শীট থেকে আনতে পারিনি');}
+function deleteOrder(i){
+  if(!confirm('ডিলিট করবো? এইটা সব ডিভাইস আর Google Sheet থেকে মুছে যাবে।'))return;
+  let delId = orders[i].id;
+  orders.splice(i,1); saveOrders(); renderAdmin(); updateBadge();
+  sendToSheet({action:'delete', id:delId});
+  alert('🗑️ ডিলিট হয়ে গেছে - ফোনে Admin খুললে আর দেখাবে না');
+}
+async function loadFromSheet(showAlert){
+  if(!SCRIPT_URL || SCRIPT_URL.includes("PASTE")){ if(showAlert) alert('আগে SCRIPT_URL বসাও!'); return; }
+  try{
+    let res = await fetch(SCRIPT_URL); let rows = await res.json();
+    let sheetOrders=[];
+    for(let i=1;i<rows.length;i++){let r=rows[i]; if(!r[0]) continue; sheetOrders.push({id:r[0],tokenNo:r[1],name:r[2],mobile:String(r[3]),count:r[4],total:r[5],date:r[6],fileLink:r[7],fileName:r[7]||'ড্রাইভে আছে',payment:r[8]||'PENDING_CHECK',print:r[10]||'NO',downloaded:false,status:r[9]||'Pending',seen:true, files:[]});}
+    let sheetIds = sheetOrders.map(x=>x.id);
+    let newOrders = [];
+    sheetOrders.forEach(so=>{
+      let local = orders.find(m=>m.id===so.id);
+      if(local){ local.payment=so.payment; local.status=so.status; local.print=so.print; if(so.fileLink) local.fileLink=so.fileLink; newOrders.push(local); }
+      else { newOrders.push(so); }
+    });
+    let removed = orders.filter(o=>!sheetIds.includes(o.id) && o.id && o.id.startsWith('PVC-'));
+    if(removed.length>0 && showAlert!==false){
+      // Sheet e nei mane onno device theke delete hoyeche
+    }
+    orders = newOrders;
+    saveOrders(); renderAdmin(); updateBadge();
+    if(showAlert) alert('Sync হয়ে গেছে! সব ডিভাইসের আপডেট চলে এসেছে।');
+  }catch(e){ if(showAlert) alert('শীট থেকে আনতে পারিনি'); }
 }
 function exportExcel(){ window.open(SHEET_URL, "_blank"); }
 function markPaymentDone(){
