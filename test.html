@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html><body>
+<h2>Cloudinary Test</h2>
+<input type="file" id="f">
+<button onclick="testUp()">Upload Test</button>
+<div id="out" style="background:#eee;padding:10px;margin-top:10px"></div>
+<script>
+async function testUp(){
+  let file = document.getElementById('f').files[0];
+  if(!file){ alert('File dao'); return; }
+  document.getElementById('out').innerHTML = 'Upload hocche...';
+  let fd = new FormData();
+  fd.append('file', file);
+  fd.append('upload_preset', 'pvc_preset');
+  fd.append('folder', 'pvc_orders');
+  fd.append('access_mode', 'public');
+  fd.append('type', 'upload');
+  try{
+    let res = await fetch('https://api.cloudinary.com/v1_1/cci1kjjq/raw/upload', {method:'POST', body: fd});
+    let j = await res.json();
+    document.getElementById('out').innerHTML = '<pre>' + JSON.stringify(j, null, 2) + '</pre>';
+  }catch(e){
+    document.getElementById('out').innerHTML = 'ERROR: ' + e.message;
+  }
+}
+</script>
+</body></html>
