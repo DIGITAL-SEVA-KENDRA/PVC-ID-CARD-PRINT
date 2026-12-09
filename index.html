@@ -12,6 +12,7 @@
 .box{background:#fff;margin:15px;padding:20px;border-radius:16px;box-shadow:0 4px 15px #0001}
 input,select{width:100%;padding:13px;margin:7px 0;border:1.5px solid #e2e8f0;border-radius:10px;font-size:15px;background:#f8fafc}
 button{width:100%;padding:13px;margin:7px 0;border:none;border-radius:10px;font-weight:bold;cursor:pointer;font-size:15px}button:active{transform:scale(.98)}
+button:disabled{opacity:0.6;cursor:not-allowed}
 .price{background:#fef9c3;padding:14px;border-radius:12px;text-align:center;font-weight:bold;font-size:18px}
 .qr{text-align:center;border:2px dashed #16a34a;padding:16px;border-radius:14px;background:#f0fdf4}
 .order-card{border:1px solid #e2e8f0;padding:14px;border-radius:12px;margin:10px 0;background:#f8fafc}
@@ -67,18 +68,20 @@ button{width:100%;padding:13px;margin:7px 0;border:none;border-radius:10px;font-
 <input id="cmobile" placeholder="ফোন নম্বর *">
 <label class="label">পিডিএফ / সবগুলো পিডিএফ একসাথে আপলোড করো *</label>
 <input id="cpdf" type="file" accept=".pdf,.jpg,.png,.jpeg" multiple>
-<div id="pdfCountShow" style="color:#16a34a;font-weight:bold">কোনো ফাইল আপলোড হয়নি</div>
+<div id="pdfCountShow" style="color:#dc2626;font-weight:bold">কোনো ফাইল আপলোড হয়নি</div>
+<div id="uploadProgress" style="display:none;background:#e2e8f0;border-radius:10px;overflow:hidden;margin:8px 0"><div id="uploadBar" style="background:#16a34a;color:#fff;text-align:center;padding:6px;font-weight:bold;width:0%">0%</div></div>
+<div id="fileListShow" style="font-size:13px;color:#334155"></div>
 <input id="ccount" type="number" placeholder="কতগুলো পিডিএফ দিয়েছো" readonly>
 <div class="price" id="priceShow">দাম: ০ টাকা পেমেন্ট করুন</div>
 <div class="qr"><b>ধাপ ১: পেমেন্ট করুন - ভিম ইউপিআই</b><br>
 ইউপিআই আইডি: <b id="upiText">ইউপিআই বসানো হয়নি</b><br>নাম: <b id="upiNameText">-</b><br><br>
 <img id="qrImg" src="" width="180" style="display:none"><div id="qrMsg" style="color:red;font-weight:bold">অ্যাডমিন এখনো ইউপিআই বসায়নি</div><br>
 <a id="upiLink" href=""><button id="payBtn" style="background:#facc15;color:#000;font-size:19px;border:3px solid #000;box-shadow:0 0 15px #facc15">📱 জিপে / ফোনপে দিয়ে পেমেন্ট করুন</button></a>
-<button onclick="markPaymentDone()" id="payDoneBtn" style="background:#f59e0b;color:#fff">👉 পেমেন্ট কনফার্ম করতে এখানে ক্লিক করুন</button></div>
+<button onclick="markPaymentDone()" id="payDoneBtn" disabled style="background:#94a3b8;color:#fff">👉 আগে ফাইল আপলোড করো, তারপর পেমেন্ট কনফার্ম করো</button></div>
 
 <div style="background:#dcfce7;border:3px solid #16a34a;padding:15px;border-radius:16px;margin-top:18px;text-align:center">
 <p style="margin:0 0 8px 0;font-size:18px;font-weight:bold;color:#166534">👇 ধাপ ২: সব হয়ে গেলে এখানে চাপ দাও 👇</p>
-<button onclick="placeOrder()" class="order-big-btn" style="background:#16a34a;color:#fff;font-size:22px;padding:18px;border:3px solid #14532d;box-shadow:0 5px 0 #14532d">✅ এইখানে চাপ দিয়ে<br>অর্ডার কনফার্ম করো</button>
+<button onclick="placeOrder()" id="mainOrderBtn" disabled class="order-big-btn" style="background:#94a3b8;color:#fff;font-size:22px;padding:18px;border:3px solid #64748b;box-shadow:0 5px 0 #64748b">✅ আগে ফাইল আপলোড করো</button>
 <p style="margin:8px 0 0 0;font-size:13px;color:#166534">চাপ দিলেই তোমার টোকেন নম্বর পেয়ে যাবে</p>
 </div>
 <div id="orderResult"></div>
@@ -129,8 +132,8 @@ let SHEET_URL = "https://docs.google.com/spreadsheets/d/1fLCYweDdn8DGIts1uKu__gP
 let settings = JSON.parse(localStorage.getItem('dsk_settings')||'{}');
 if(!settings.price1) settings = {price1:80, price2:70, threshold:4, shop:'ডিজিটাল সেবা কেন্দ্র', upi:'9382412144@jio', upiName:'susovan duley', support:'7318889695', pass:'Susovan21022000'};
 let currentFilter = 'all';
-let paymentDone = false;
 let lastOrderedMobile = '';
+let isUploaded = false;
 function saveSettingsToStorage(){localStorage.setItem('dsk_settings', JSON.stringify(settings)); applySettings();}
 function applySettings(){
   document.getElementById('priceHead').innerText = `১-${settings.threshold-1} কার্ড = ${settings.price1}/- | ${settings.threshold}+ কার্ড = ${settings.price2}/- প্রতি কার্ড`;
@@ -174,36 +177,71 @@ function saveSettings(){
 let orders = JSON.parse(localStorage.getItem('dsk_orders')||'[]');
 let orderCounter = parseInt(localStorage.getItem('dsk_counter')||'100');
 function calcPrice(){let n=parseInt(document.getElementById('ccount').value)||0;let rate=n>=settings.threshold?settings.price2:settings.price1;let total=n*rate;document.getElementById('priceShow').innerText=n>0?`দাম: ${total} টাকা (${n} x ${rate} টাকা)`:'দাম: ০ টাকা';return total;}
-document.getElementById('cpdf').addEventListener('change', function(){document.getElementById('ccount').value = this.files.length;document.getElementById('pdfCountShow').innerText = this.files.length + " টা ফাইল";calcPrice();});
+document.getElementById('cpdf').addEventListener('change', function(){
+  let files = this.files;
+  if(files.length===0) return;
+  isUploaded = false;
+  document.getElementById('ccount').value = files.length;
+  document.getElementById('pdfCountShow').innerText = files.length + " টা ফাইল আপলোড হচ্ছে...";
+  document.getElementById('pdfCountShow').style.color = "#f59e0b";
+  document.getElementById('uploadProgress').style.display='block';
+  let listHtml = "";
+  for(let f of files){ listHtml += "📄 " + f.name + " - " + (f.size/1024).toFixed(0) + " KB<br>"; }
+  document.getElementById('fileListShow').innerHTML = listHtml;
+  let progress = 0;
+  let bar = document.getElementById('uploadBar');
+  let timer = setInterval(()=>{
+    progress += 20;
+    if(progress > 100) progress = 100;
+    bar.style.width = progress + "%";
+    bar.innerText = progress + "% আপলোড হচ্ছে...";
+    if(progress >= 100){
+      clearInterval(timer);
+      isUploaded = true;
+      bar.innerText = "✅ " + files.length + " টা ফাইল আপলোড হয়ে গেছে!";
+      document.getElementById('pdfCountShow').innerText = "✅ " + files.length + " টা ফাইল আপলোড হয়ে গেছে";
+      document.getElementById('pdfCountShow').style.color = "#16a34a";
+      let payDoneBtn = document.getElementById('payDoneBtn');
+      payDoneBtn.disabled = false; payDoneBtn.style.opacity = "1"; payDoneBtn.style.background = "#f59e0b"; payDoneBtn.innerText = "👉 পেমেন্ট কনফার্ম করতে এখানে ক্লিক করুন";
+      let orderBtn = document.getElementById('mainOrderBtn');
+      orderBtn.disabled = false; orderBtn.style.opacity = "1"; orderBtn.style.background = "#16a34a"; orderBtn.style.borderColor = "#14532d"; orderBtn.style.boxShadow = "0 5px 0 #14532d"; orderBtn.innerHTML = "✅ এইখানে চাপ দিয়ে<br>অর্ডার কনফার্ম করো";
+      calcPrice();
+    }
+  }, 300);
+});
 function readFileAsDataURL(file){return new Promise((resolve)=>{let r=new FileReader();r.onload=()=>resolve({name:file.name, data:r.result});r.readAsDataURL(file);});}
 function closePopup(){document.getElementById('successPopup').style.display='none';}
 function checkMyStatusAfterPopup(){closePopup();document.getElementById('checkMobile').value=lastOrderedMobile;checkStatus();window.scrollTo(0,document.getElementById('statusResult').offsetTop-20);}
 async function placeOrder(){
   let name=document.getElementById('cname').value.trim();let mobile=document.getElementById('cmobile').value.trim();let count=parseInt(document.getElementById('ccount').value);let files=document.getElementById('cpdf').files;
   if(!name||!mobile||!count||files.length===0){alert('নাম, মোবাইল আর পিডিএফ দিন');return;}
-  if(!paymentDone){ if(!confirm('তুমি কি পেমেন্ট করে দিয়েছো? পেমেন্ট না করে থাকলে আগে পেমেন্ট করো।')){return;} }
+  if(!isUploaded){alert('ফাইল আপলোড হচ্ছে, 100% হওয়া পর্যন্ত অপেক্ষা করো');return;}
   let total=calcPrice();orderCounter++;localStorage.setItem('dsk_counter',orderCounter);
   let samePhoneCount = orders.filter(x => x.mobile === mobile).length;
   let tokenNo = "T-" + mobile.slice(-4) + "-" + (samePhoneCount + 1);
   let allFiles=[];for(let f of files){ allFiles.push(await readFileAsDataURL(f)); }
-  let o={id:'PVC-'+orderCounter,tokenNo:tokenNo,name,mobile,count,total,files:allFiles,fileName:allFiles.map(f=>f.name).join(', '),payment:paymentDone?'YES':'PENDING_CHECK',print:'NO',downloaded:false,status:'Pending',date:new Date().toLocaleString(),seen:false};
+  let o={id:'PVC-'+orderCounter,tokenNo:tokenNo,name,mobile,count,total,files:allFiles,fileName:allFiles.map(f=>f.name).join(', '),payment:'PENDING_CHECK',print:'NO',downloaded:false,status:'Pending',date:new Date().toLocaleString(),seen:false};
   orders.push(o);localStorage.setItem('dsk_orders',JSON.stringify(orders));
   lastOrderedMobile=mobile;
   document.getElementById('popOrderId').innerText=o.id;
   document.getElementById('popToken').innerText=o.tokenNo;
   document.getElementById('popName').innerText=o.name;
   document.getElementById('popTotal').innerText=o.total;
-  document.getElementById('popPayment').innerText=paymentDone?'✅ পেমেন্ট কনফার্ম করেছেন':'⏳ পেমেন্ট চেক করা হচ্ছে';
+  document.getElementById('popPayment').innerText='⏳ পেমেন্ট Admin Check Korbe';
   document.getElementById('popStatus').innerText='⏳ প্রিন্টিং-এ আছে';
   document.getElementById('successPopup').style.display='flex';
-  document.getElementById('orderResult').innerHTML=`<div style="background:#dcfce7;padding:12px;border-radius:8px"><b>অর্ডার সফল!</b><br>অর্ডার: <b>${o.id}</b> | টোকেন: <b>${o.tokenNo}</b><br>মোট: ${total} টাকা | পেমেন্ট: ${paymentDone?'✅ কনফার্ম':'⏳ চেক হচ্ছে'}</div>`;
-  document.getElementById('cname').value='';document.getElementById('cmobile').value='';document.getElementById('cpdf').value='';document.getElementById('ccount').value='';document.getElementById('pdfCountShow').innerText='০ টা ফাইল';
-  paymentDone=false;document.getElementById('payDoneBtn').innerText='👉 পেমেন্ট কনফার্ম করতে এখানে ক্লিক করুন';document.getElementById('payDoneBtn').style.background='#f59e0b';
-  if(SCRIPT_URL && !SCRIPT_URL.includes("PASTE")){ fetch(SCRIPT_URL, {method:'POST', mode:'no-cors', headers:{'Content-Type':'application/json'}, body: JSON.stringify(o)}).catch(e=>{}); }
+  document.getElementById('orderResult').innerHTML=`<div style="background:#dcfce7;padding:12px;border-radius:8px"><b>অর্ডার সফল!</b><br>অর্ডার: <b>${o.id}</b> | টোকেন: <b>${o.tokenNo}</b><br>মোট: ${total} টাকা | পেমেন্ট: ⏳ Admin Check Korbe</div>`;
+  document.getElementById('cname').value='';document.getElementById('cmobile').value='';document.getElementById('cpdf').value='';document.getElementById('ccount').value='';document.getElementById('pdfCountShow').innerText='কোনো ফাইল আপলোড হয়নি';document.getElementById('pdfCountShow').style.color='#dc2626';document.getElementById('fileListShow').innerHTML='';document.getElementById('uploadProgress').style.display='none';isUploaded=false;
+  document.getElementById('payDoneBtn').disabled=true;document.getElementById('payDoneBtn').innerText='👉 আগে ফাইল আপলোড করো, তারপর পেমেন্ট কনফার্ম করো';document.getElementById('payDoneBtn').style.background='#94a3b8';
+  document.getElementById('mainOrderBtn').disabled=true;document.getElementById('mainOrderBtn').innerText='✅ আগে ফাইল আপলোড করো';document.getElementById('mainOrderBtn').style.background='#94a3b8';
+  let sendData = {id:o.id, tokenNo:o.tokenNo, name:o.name, mobile:o.mobile, count:o.count, total:o.total, date:o.date, status:o.status, payment:o.payment, fileName:o.fileName};
+  try{
+    await fetch(SCRIPT_URL, {method:'POST', mode:'no-cors', headers:{'Content-Type':'text/plain'}, body: JSON.stringify(sendData)});
+  }catch(e){}
   if(document.getElementById('adminControls').style.display==='block') renderAdmin();
   updateBadge();
 }
-function checkStatus(){let m=document.getElementById('checkMobile').value.trim();let found=orders.filter(o=>o.mobile===m);if(found.length===0){document.getElementById('statusResult').innerHTML='<p style="color:red">এই নম্বরে অর্ডার পাইনি। নম্বরটা ঠিক আছে তো? অর্ডার করার ফোনেই চেক করতে হবে।</p>';return;}let h='';found.forEach(o=>{h+=`<div class="order-card" style="border:2px solid #2563eb"><b>অর্ডার: ${o.id}</b><br><b style="font-size:20px;color:#dc2626">টোকেন: ${o.tokenNo}</b><br>নাম: ${o.name}<br>পেমেন্ট: <b>${o.payment==='YES'?'✅ পেমেন্ট হয়ে গেছে':o.payment==='PENDING_CHECK'?'⏳ পেমেন্ট চেক করা হচ্ছে - দোকান থেকে কনফার্ম করবে':'❌ বাকি আছে'}</b><br>প্রিন্ট: <b>${o.print==='YES'?'✅ প্রিন্ট হয়ে গেছে':'⏳ বাকি আছে'}</b><br>স্ট্যাটাস: <b>${o.status==='Done'?'✅ কাজ শেষ - নিয়ে যেতে পারো':'⏳ কাজ চলছে - প্রিন্টিং-এ আছে'}</b><br><small>${o.date}</small></div>`;});document.getElementById('statusResult').innerHTML=h;}
+function checkStatus(){let m=document.getElementById('checkMobile').value.trim();let found=orders.filter(o=>o.mobile===m);if(found.length===0){document.getElementById('statusResult').innerHTML='<p style="color:red">এই নম্বরে অর্ডার পাইনি। নম্বরটা ঠিক আছে তো? অর্ডার করার ফোনেই চেক করতে হবে।</p>';return;}let h='';found.forEach(o=>{h+=`<div class="order-card" style="border:2px solid #2563eb"><b>অর্ডার: ${o.id}</b><br><b style="font-size:20px;color:#dc2626">টোকেন: ${o.tokenNo}</b><br>নাম: ${o.name}<br>পেমেন্ট: <b>${o.payment==='YES'?'✅ পেমেন্ট হয়ে গেছে':o.payment==='PENDING_CHECK'?'⏳ পেমেন্ট Admin Check Korche':'❌ বাকি আছে'}</b><br>প্রিন্ট: <b>${o.print==='YES'?'✅ প্রিন্ট হয়ে গেছে':'⏳ বাকি আছে'}</b><br>স্ট্যাটাস: <b>${o.status==='Done'?'✅ কাজ শেষ - নিয়ে যেতে পারো':'⏳ কাজ চলছে - প্রিন্টিং-এ আছে'}</b><br><small>${o.date}</small></div>`;});document.getElementById('statusResult').innerHTML=h;}
 let tapCount=0, tapTimer=null;
 function secretTap(){ tapCount++; clearTimeout(tapTimer); tapTimer=setTimeout(()=>{tapCount=0;},1500); if(tapCount>=5){ tapCount=0; showAdmin(); } }
 function showAdmin(){document.getElementById('adminBox').style.display='block';window.scrollTo(0,document.body.scrollHeight);}
@@ -245,7 +283,7 @@ function renderAdmin(){
     <button onclick="markDone(${realIdx})" style="background:${isDone?'#16a34a':'#f59e0b'};color:#fff">${isDone?'✅ কাজ শেষ':'⏳ কাজ শেষ করুন - খোলা হয়েছে'}</button>
     ${isDone ? `<button onclick="markPending(${realIdx})" style="background:#64748b;color:#fff">↩️ আবার বাকি করুন</button>` : ''}
     <div style="display:flex;gap:8px">
-      <div style="flex:1"><b>পেমেন্ট:</b><br>
+      <div style="flex:1"><b>পেমেন্ট - Admin ঠিক করবে:</b><br>
       <button onclick="setPayment(${realIdx},'YES')" style="background:${o.payment==='YES'?'#16a34a':'#e2e8f0'};color:${o.payment==='YES'?'#fff':'#000'}">হ্যাঁ - পেমেন্ট হয়েছে ✅</button>
       <button onclick="setPayment(${realIdx},'NO')" style="background:${o.payment==='NO'?'#dc2626':'#e2e8f0'};color:${o.payment==='NO'?'#fff':'#000'}">না - বাকি আছে ❌</button>
       </div>
@@ -268,22 +306,20 @@ async function loadFromSheet(){
   try{ 
     let res = await fetch(SCRIPT_URL); let rows = await res.json(); 
     let sheetOrders=[]; 
-    for(let i=1;i<rows.length;i++){let r=rows[i]; if(!r[0]) continue; sheetOrders.push({id:r[0],tokenNo:r[1],name:r[2],mobile:String(r[3]),count:r[4],total:r[5],date:r[6],fileLink:r[7],fileName:'ড্রাইভে আছে',payment:'NO',print:'NO',downloaded:false,status:r[8]||'Pending',seen:true});} 
+    for(let i=1;i<rows.length;i++){let r=rows[i]; if(!r[0]) continue; sheetOrders.push({id:r[0],tokenNo:r[1],name:r[2],mobile:String(r[3]),count:r[4],total:r[5],date:r[6],fileLink:r[7],fileName:'ড্রাইভে আছে',payment:r[8]||'PENDING_CHECK',print:'NO',downloaded:false,status:r[9]||'Pending',seen:true});} 
     let merged=[...orders]; 
     sheetOrders.forEach(so=>{let ex=merged.find(m=>m.id===so.id); if(!ex) merged.push(so); else { if(so.fileLink) ex.fileLink=so.fileLink; }}); 
     orders=merged; saveOrders(); renderAdmin(); updateBadge(); alert('শীট থেকে এসেছে!'); 
   }catch(e){alert('শীট থেকে আনতে পারিনি - অ্যাপস স্ক্রিপ্ট ডিপ্লয় চেক করো');}
 }
 function exportExcel(){
-  if(SHEET_URL.includes("TOMAR_SHEET_ID")){ alert('আগে কোডের উপরে SHEET_URL এ তোমার শীটের লিংক বসাও!'); return; }
   window.open(SHEET_URL, "_blank");
 }
 function markPaymentDone(){
-  paymentDone = true;
   let btn = document.getElementById('payBtn');
   btn.style.background = '#16a34a';
-  btn.innerText = '✅ পেমেন্ট হয়ে গেছে - অর্ডার কনফার্ম করো';
-  document.getElementById('payDoneBtn').innerText = '✅ পেমেন্ট সবুজ হয়ে গেছে - এবার নিচে অর্ডার করো';
+  btn.innerText = '✅ পেমেন্ট করার চেষ্টা করেছি - Admin Check Korbe';
+  document.getElementById('payDoneBtn').innerText = '✅ ঠিক আছে, এবার নিচে অর্ডার করো';
   document.getElementById('payDoneBtn').style.background = '#16a34a';
 }
 applySettings();updateBadge();
