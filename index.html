@@ -169,7 +169,7 @@ button:disabled{opacity:0.6;cursor:not-allowed}
 </div>
 <script>
 let CLOUD_NAME = "cc1kjjq";
-let UPLOAD_PRESET = "pvc preset";
+let UPLOAD_PRESET = "pvc_preset";
 let SCRIPT_URL = "https://script.google.com/macros/s/AKfycby5KzdDSHsXALuZTHzXaiErw00zUwXwS8wPf-wgyttc490ld04cNFqLJqJpEiGq5Bpxaw/exec";
 let SHEET_URL = "https://docs.google.com/spreadsheets/d/1fLCYweDdn8DGIts1uKu__gPNc8_ftOWDbz1AKE-1Yp8/edit?usp=sharing";
 let settings = JSON.parse(localStorage.getItem('dsk_settings')||'{}');
@@ -293,14 +293,16 @@ function closePopup(){document.getElementById('successPopup').style.display='non
 function checkMyStatusAfterPopup(){closePopup();document.getElementById('checkMobile').value=lastOrderedMobile;checkStatus();window.scrollTo(0,document.getElementById('statusResult').offsetTop-20);}
 function sendToSheet(data){ try{ fetch(SCRIPT_URL, {method:'POST', mode:'no-cors', headers:{'Content-Type':'text/plain'}, body: JSON.stringify(data)}); }catch(e){} }
 async function uploadToCloudinary(file, orderId){
-  let fd = new FormData();
-  fd.append('file', file);
-  fd.append('upload_preset', UPLOAD_PRESET);
-  fd.append('folder', 'pvc_orders');
-  fd.append('public_id', orderId + "_" + Date.now() + "_" + file.name.replace(/[^a-zA-Z0-9]/g,'_'));
-  let res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUD_NAME}/raw/upload`, {method:'POST', body: fd});
-  let j = await res.json();
-  return j;
+  try{
+    let fd = new FormData();
+    fd.append('file', file);
+    fd.append('upload_preset', UPLOAD_PRESET);
+    let res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUD_NAME}/auto/upload`, {method:'POST', body: fd});
+    let j = await res.json();
+    console.log("Cloudinary:", j);
+    if(j.error){ alert("Cloudinary Error: " + j.error.message); }
+    return j;
+  }catch(e){ alert("Upload fail: " + e); return {}; }
 }
 async function placeOrder(){
   if(isOrdering){ alert('Order hocche, ektu wait koro...'); return; }
