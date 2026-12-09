@@ -21,10 +21,38 @@ button{width:100%;padding:13px;margin:7px 0;border:none;border-radius:10px;font-
 .notif{position:fixed;top:10px;right:10px;background:#dc2626;color:#fff;padding:12px 16px;border-radius:12px;font-weight:bold;z-index:999;display:none}
 .done{background:#dcfce7;color:#16a34a;padding:8px;border-radius:8px;font-weight:bold;text-align:center}
 .filter-btn{width:auto;padding:8px 14px;margin:4px;border-radius:20px;font-size:13px}
+.popup-bg{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.7);z-index:1000;display:none;align-items:center;justify-content:center;padding:15px}
+.popup{background:#fff;width:100%;max-width:380px;border-radius:20px;padding:22px;text-align:center}
+.popup h2{color:#16a34a;margin:0 0 10px 0}
+.token-box{background:#fef9c3;border:2px dashed #f59e0b;padding:12px;border-radius:12px;margin:12px 0;font-size:18px}
+.order-big-btn{animation:pulseBtn 1.2s infinite}
+@keyframes pulseBtn{0%{transform:scale(1)}50%{transform:scale(1.03)}100%{transform:scale(1)}}
 </style>
 </head>
 <body>
 <div id="notifBox" class="notif">🔔 নতুন অর্ডার এসেছে!</div>
+
+<div id="successPopup" class="popup-bg">
+  <div class="popup">
+    <div style="font-size:50px">✅</div>
+    <h2>অর্ডার কনফার্ম হয়ে গেছে!</h2>
+    <p style="margin:5px 0">আপনার কার্ডের কাজ শুরু হয়ে গেছে</p>
+    <div class="token-box">
+      অর্ডার নম্বর: <br><b id="popOrderId" style="font-size:22px"></b><br><br>
+      টোকেন নম্বর: <br><b id="popToken" style="font-size:26px;color:#dc2626"></b>
+    </div>
+    <div style="text-align:left;background:#f0fdf4;padding:12px;border-radius:12px">
+      <b>নাম:</b> <span id="popName"></span><br>
+      <b>মোট টাকা:</b> <span id="popTotal"></span> টাকা<br>
+      <b>পেমেন্ট:</b> <span id="popPayment"></span><br>
+      <b>স্ট্যাটাস:</b> <span id="popStatus">⏳ প্রিন্টিং-এ আছে</span><br>
+    </div>
+    <p style="color:#dc2626;font-weight:bold">⚠️ এই টোকেন নম্বরটা স্ক্রিনশট নিয়ে রাখুন</p>
+    <button onclick="closePopup()" style="background:#16a34a;color:#fff">ঠিক আছে, বুঝেছি</button>
+    <button onclick="checkMyStatusAfterPopup()" style="background:#2563eb;color:#fff">🔍 আমার স্ট্যাটাস দেখুন</button>
+  </div>
+</div>
+
 <div class="header" onclick="secretTap()"><h1 id="shopNameHead">ডিজিটাল সেবা কেন্দ্র</h1><p>✨ পিভিসি আইডি কার্ড প্রিন্ট ✨</p><small id="priceHead"></small></div>
 
 <div class="box" style="text-align:center">
@@ -47,8 +75,12 @@ button{width:100%;padding:13px;margin:7px 0;border:none;border-radius:10px;font-
 <img id="qrImg" src="" width="180" style="display:none"><div id="qrMsg" style="color:red;font-weight:bold">অ্যাডমিন এখনো ইউপিআই বসায়নি</div><br>
 <a id="upiLink" href=""><button id="payBtn" style="background:#facc15;color:#000;font-size:19px;border:3px solid #000;box-shadow:0 0 15px #facc15">📱 জিপে / ফোনপে দিয়ে পেমেন্ট করুন</button></a>
 <button onclick="markPaymentDone()" id="payDoneBtn" style="background:#f59e0b;color:#fff">👉 পেমেন্ট কনফার্ম করতে এখানে ক্লিক করুন</button></div>
-<p style="text-align:center"><b>ধাপ ২: পেমেন্ট হয়ে গেলে এখানে ক্লিক করুন</b></p>
-<button onclick="placeOrder()" style="background:#16a34a;color:#fff">✅ পেমেন্ট করে দিয়েছি কনফার্ম করুন</button>
+
+<div style="background:#dcfce7;border:3px solid #16a34a;padding:15px;border-radius:16px;margin-top:18px;text-align:center">
+<p style="margin:0 0 8px 0;font-size:18px;font-weight:bold;color:#166534">👇 ধাপ ২: সব হয়ে গেলে এখানে চাপ দাও 👇</p>
+<button onclick="placeOrder()" class="order-big-btn" style="background:#16a34a;color:#fff;font-size:22px;padding:18px;border:3px solid #14532d;box-shadow:0 5px 0 #14532d">✅ এইখানে চাপ দিয়ে<br>অর্ডার কনফার্ম করো</button>
+<p style="margin:8px 0 0 0;font-size:13px;color:#166534">চাপ দিলেই তোমার টোকেন নম্বর পেয়ে যাবে</p>
+</div>
 <div id="orderResult"></div>
 </div>
 
@@ -94,11 +126,11 @@ button{width:100%;padding:13px;margin:7px 0;border:none;border-radius:10px;font-
 <script>
 let SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzJzUAgv9F_6SN0BKweVileYjv_l_rvMhRO8Z_SP2BRLAyvpeovBLOZd6o3AubY9zLa/exec";
 let SHEET_URL = "https://docs.google.com/spreadsheets/d/1fLCYweDdn8DGIts1uKu__gPNc8_ftOWDbz1AKE-1Yp8/edit?usp=sharing";
-
 let settings = JSON.parse(localStorage.getItem('dsk_settings')||'{}');
 if(!settings.price1) settings = {price1:80, price2:70, threshold:4, shop:'ডিজিটাল সেবা কেন্দ্র', upi:'9382412144@jio', upiName:'susovan duley', support:'7318889695', pass:'Susovan21022000'};
 let currentFilter = 'all';
-
+let paymentDone = false;
+let lastOrderedMobile = '';
 function saveSettingsToStorage(){localStorage.setItem('dsk_settings', JSON.stringify(settings)); applySettings();}
 function applySettings(){
   document.getElementById('priceHead').innerText = `১-${settings.threshold-1} কার্ড = ${settings.price1}/- | ${settings.threshold}+ কার্ড = ${settings.price2}/- প্রতি কার্ড`;
@@ -141,29 +173,37 @@ function saveSettings(){
 }
 let orders = JSON.parse(localStorage.getItem('dsk_orders')||'[]');
 let orderCounter = parseInt(localStorage.getItem('dsk_counter')||'100');
-
 function calcPrice(){let n=parseInt(document.getElementById('ccount').value)||0;let rate=n>=settings.threshold?settings.price2:settings.price1;let total=n*rate;document.getElementById('priceShow').innerText=n>0?`দাম: ${total} টাকা (${n} x ${rate} টাকা)`:'দাম: ০ টাকা';return total;}
 document.getElementById('cpdf').addEventListener('change', function(){document.getElementById('ccount').value = this.files.length;document.getElementById('pdfCountShow').innerText = this.files.length + " টা ফাইল";calcPrice();});
 function readFileAsDataURL(file){return new Promise((resolve)=>{let r=new FileReader();r.onload=()=>resolve({name:file.name, data:r.result});r.readAsDataURL(file);});}
-
+function closePopup(){document.getElementById('successPopup').style.display='none';}
+function checkMyStatusAfterPopup(){closePopup();document.getElementById('checkMobile').value=lastOrderedMobile;checkStatus();window.scrollTo(0,document.getElementById('statusResult').offsetTop-20);}
 async function placeOrder(){
   let name=document.getElementById('cname').value.trim();let mobile=document.getElementById('cmobile').value.trim();let count=parseInt(document.getElementById('ccount').value);let files=document.getElementById('cpdf').files;
   if(!name||!mobile||!count||files.length===0){alert('নাম, মোবাইল আর পিডিএফ দিন');return;}
-  if(!confirm('তুমি কি পেমেন্ট করে দিয়েছো?')){return;}
+  if(!paymentDone){ if(!confirm('তুমি কি পেমেন্ট করে দিয়েছো? পেমেন্ট না করে থাকলে আগে পেমেন্ট করো।')){return;} }
   let total=calcPrice();orderCounter++;localStorage.setItem('dsk_counter',orderCounter);
   let samePhoneCount = orders.filter(x => x.mobile === mobile).length;
   let tokenNo = "T-" + mobile.slice(-4) + "-" + (samePhoneCount + 1);
   let allFiles=[];for(let f of files){ allFiles.push(await readFileAsDataURL(f)); }
-  let o={id:'PVC-'+orderCounter,tokenNo:tokenNo,name,mobile,count,total,files:allFiles,fileName:allFiles.map(f=>f.name).join(', '),payment:'NO',print:'NO',downloaded:false,status:'Pending',date:new Date().toLocaleString(),seen:false};
+  let o={id:'PVC-'+orderCounter,tokenNo:tokenNo,name,mobile,count,total,files:allFiles,fileName:allFiles.map(f=>f.name).join(', '),payment:paymentDone?'YES':'PENDING_CHECK',print:'NO',downloaded:false,status:'Pending',date:new Date().toLocaleString(),seen:false};
   orders.push(o);localStorage.setItem('dsk_orders',JSON.stringify(orders));
-  document.getElementById('orderResult').innerHTML=`<div style="background:#dcfce7;padding:12px;border-radius:8px"><b>অর্ডার সফল!</b><br>অর্ডার: <b>${o.id}</b> | টোকেন: <b>${o.tokenNo}</b><br>মোট: ${total} টাকা</div>`;
+  lastOrderedMobile=mobile;
+  document.getElementById('popOrderId').innerText=o.id;
+  document.getElementById('popToken').innerText=o.tokenNo;
+  document.getElementById('popName').innerText=o.name;
+  document.getElementById('popTotal').innerText=o.total;
+  document.getElementById('popPayment').innerText=paymentDone?'✅ পেমেন্ট কনফার্ম করেছেন':'⏳ পেমেন্ট চেক করা হচ্ছে';
+  document.getElementById('popStatus').innerText='⏳ প্রিন্টিং-এ আছে';
+  document.getElementById('successPopup').style.display='flex';
+  document.getElementById('orderResult').innerHTML=`<div style="background:#dcfce7;padding:12px;border-radius:8px"><b>অর্ডার সফল!</b><br>অর্ডার: <b>${o.id}</b> | টোকেন: <b>${o.tokenNo}</b><br>মোট: ${total} টাকা | পেমেন্ট: ${paymentDone?'✅ কনফার্ম':'⏳ চেক হচ্ছে'}</div>`;
   document.getElementById('cname').value='';document.getElementById('cmobile').value='';document.getElementById('cpdf').value='';document.getElementById('ccount').value='';document.getElementById('pdfCountShow').innerText='০ টা ফাইল';
+  paymentDone=false;document.getElementById('payDoneBtn').innerText='👉 পেমেন্ট কনফার্ম করতে এখানে ক্লিক করুন';document.getElementById('payDoneBtn').style.background='#f59e0b';
   if(SCRIPT_URL && !SCRIPT_URL.includes("PASTE")){ fetch(SCRIPT_URL, {method:'POST', mode:'no-cors', headers:{'Content-Type':'application/json'}, body: JSON.stringify(o)}).catch(e=>{}); }
   if(document.getElementById('adminControls').style.display==='block') renderAdmin();
   updateBadge();
 }
-function checkStatus(){let m=document.getElementById('checkMobile').value.trim();let found=orders.filter(o=>o.mobile===m);if(found.length===0){document.getElementById('statusResult').innerHTML='<p style="color:red">অর্ডার পাইনি</p>';return;}let h='';found.forEach(o=>{h+=`<div class="order-card"><b>${o.id}</b> | টোকেন: ${o.tokenNo}<br>পেমেন্ট: <b>${o.payment==='YES'?'✅ পেমেন্ট হয়ে গেছে':'❌ বাকি আছে'}</b><br>প্রিন্ট: <b>${o.print==='YES'?'✅ প্রিন্ট হয়ে গেছে':'⏳ বাকি আছে'}</b><br>স্ট্যাটাস: <b>${o.status==='Done'?'✅ কাজ শেষ':'⏳ বাকি আছে'}</b></div>`;});document.getElementById('statusResult').innerHTML=h;}
-
+function checkStatus(){let m=document.getElementById('checkMobile').value.trim();let found=orders.filter(o=>o.mobile===m);if(found.length===0){document.getElementById('statusResult').innerHTML='<p style="color:red">এই নম্বরে অর্ডার পাইনি। নম্বরটা ঠিক আছে তো? অর্ডার করার ফোনেই চেক করতে হবে।</p>';return;}let h='';found.forEach(o=>{h+=`<div class="order-card" style="border:2px solid #2563eb"><b>অর্ডার: ${o.id}</b><br><b style="font-size:20px;color:#dc2626">টোকেন: ${o.tokenNo}</b><br>নাম: ${o.name}<br>পেমেন্ট: <b>${o.payment==='YES'?'✅ পেমেন্ট হয়ে গেছে':o.payment==='PENDING_CHECK'?'⏳ পেমেন্ট চেক করা হচ্ছে - দোকান থেকে কনফার্ম করবে':'❌ বাকি আছে'}</b><br>প্রিন্ট: <b>${o.print==='YES'?'✅ প্রিন্ট হয়ে গেছে':'⏳ বাকি আছে'}</b><br>স্ট্যাটাস: <b>${o.status==='Done'?'✅ কাজ শেষ - নিয়ে যেতে পারো':'⏳ কাজ চলছে - প্রিন্টিং-এ আছে'}</b><br><small>${o.date}</small></div>`;});document.getElementById('statusResult').innerHTML=h;}
 let tapCount=0, tapTimer=null;
 function secretTap(){ tapCount++; clearTimeout(tapTimer); tapTimer=setTimeout(()=>{tapCount=0;},1500); if(tapCount>=5){ tapCount=0; showAdmin(); } }
 function showAdmin(){document.getElementById('adminBox').style.display='block';window.scrollTo(0,document.body.scrollHeight);}
@@ -171,22 +211,13 @@ function logoutAdmin(){document.getElementById('adminBox').style.display='none';
 function loginAdmin(){
   if(document.getElementById('adminPass').value!==settings.pass){alert('ভুল পাসওয়ার্ড');return;}
   document.getElementById('adminControls').style.display='block';
-  applySettings();
-  renderAdmin();
-  updateBadge();
+  applySettings();renderAdmin();updateBadge();
   if(SCRIPT_URL && !SCRIPT_URL.includes("PASTE")){ loadFromSheet(); }
 }
 if(window.location.hash==='#admin'){ setTimeout(showAdmin,500); }
-
-function updateBadge(){
-  let el = document.getElementById('adminBadge');
-  if(!el) return;
-  let unseen = orders.filter(o=>!o.seen).length;
-  el.innerText = unseen>0 ? `🔴 ${unseen} নতুন` : '';
-}
+function updateBadge(){let el = document.getElementById('adminBadge');if(!el) return;let unseen = orders.filter(o=>!o.seen).length;el.innerText = unseen>0 ? `🔴 ${unseen} নতুন` : '';}
 function setFilter(f){ currentFilter=f; renderAdmin(); }
 function saveOrders(){ localStorage.setItem('dsk_orders', JSON.stringify(orders)); }
-
 async function downloadZip(i){
   let o = orders[i];
   if(!o.files || o.files.length===0){ alert('এই অর্ডারে ফাইল নেই, শীট থেকে ড্রাইভ লিংক দিয়ে ডাউনলোড করো'); return; }
@@ -194,10 +225,8 @@ async function downloadZip(i){
   o.files.forEach(f=>{ let base64 = f.data.split(',')[1]; zip.file(f.name, base64, {base64:true}); });
   let blob = await zip.generateAsync({type:"blob"});
   let a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = o.id + "_" + o.name + ".zip"; a.click();
-  orders[i].downloaded = true; saveOrders(); renderAdmin();
-  alert('জিপ ডাউনলোড হয়ে গেছে!');
+  orders[i].downloaded = true; saveOrders(); renderAdmin(); alert('জিপ ডাউনলোড হয়ে গেছে!');
 }
-
 function renderAdmin(){
   let list = orders.slice().reverse();
   if(currentFilter==='done') list = list.filter(o=>o.status==='Done');
@@ -234,7 +263,6 @@ function markPending(i){ orders[i].status='Pending'; saveOrders(); renderAdmin()
 function setPayment(i,val){orders[i].payment=val;saveOrders();renderAdmin();}
 function setPrint(i,val){orders[i].print=val;saveOrders();renderAdmin();}
 function deleteOrder(i){if(!confirm('ডিলিট করবো?'))return;orders.splice(i,1);saveOrders();renderAdmin(); updateBadge();}
-
 async function loadFromSheet(){
   if(!SCRIPT_URL || SCRIPT_URL.includes("PASTE")){alert('আগে SCRIPT_URL বসাও!');return;}
   try{ 
@@ -251,10 +279,11 @@ function exportExcel(){
   window.open(SHEET_URL, "_blank");
 }
 function markPaymentDone(){
+  paymentDone = true;
   let btn = document.getElementById('payBtn');
   btn.style.background = '#16a34a';
   btn.innerText = '✅ পেমেন্ট হয়ে গেছে - অর্ডার কনফার্ম করো';
-  document.getElementById('payDoneBtn').innerText = '✅ পেমেন্ট সবুজ হয়ে গেছে';
+  document.getElementById('payDoneBtn').innerText = '✅ পেমেন্ট সবুজ হয়ে গেছে - এবার নিচে অর্ডার করো';
   document.getElementById('payDoneBtn').style.background = '#16a34a';
 }
 applySettings();updateBadge();
