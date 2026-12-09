@@ -101,7 +101,7 @@ button:disabled{opacity:0.6;cursor:not-allowed}
 <div id="statusResult"></div>
 </div>
 <div class="box" id="adminBox" style="display:none">
-<h2>🔐 অ্যাডমিন প্যানেল <span style="font-size:12px;color:#16a34a"><span class="sync-dot"></span> Sync ON - সব ডিভাইসে একই থাকবে</span></h2>
+<h2>🔐 অ্যাডমিন প্যানেল <span style="font-size:12px;color:#16a34a"><span class="sync-dot"></span> Sync ON</span></h2>
 <div style="display:flex;gap:8px;align-items:center">
 <input id="adminPass" type="password" placeholder="অ্যাডমিন পাসওয়ার্ড" style="flex:1">
 <button onclick="togglePass('adminPass', this)" style="width:50px;background:#e2e8f0;font-size:18px;padding:12px 0">👁️</button>
@@ -117,24 +117,23 @@ button:disabled{opacity:0.6;cursor:not-allowed}
 <div id="tabOrders" class="admin-tab-content active-tab">
 <div class="admin-section">
 <h3 style="margin-top:0">📦 সব অর্ডার <span id="adminBadge"></span></h3>
-<p style="font-size:12px;color:#64748b">এখানে যা করবে - Delete / Payment / Print - সব Google Sheet এ যাবে, আর সব ডিভাইসে একই দেখাবে।</p>
-<button onclick="loadFromSheet(true)" style="background:#0ea5e9;color:#fff">🔄 রিফ্রেশ করে অর্ডার দেখুন - সব ডিভাইসের আপডেট আসবে</button>
-<button onclick="exportExcel()" style="background:#2563eb;color:#fff">📊 আপডেট গুগল শীট খুলুন</button>
+<button onclick="loadFromSheet(true)" style="background:#0ea5e9;color:#fff">🔄 রিফ্রেশ - সব ডিভাইসের আপডেট আসবে</button>
+<button onclick="exportExcel()" style="background:#2563eb;color:#fff">📊 গুগল শীট খুলুন</button>
 <div style="text-align:center;margin-top:10px">
-<button class="filter-btn" id="btnAll" onclick="setFilter('all')" style="background:#0f172a;color:#fff">সব দেখুন</button>
-<button class="filter-btn" id="btnPending" onclick="setFilter('pending')" style="background:#f59e0b;color:#fff">⏳ বাকি কাজ</button>
-<button class="filter-btn" id="btnDone" onclick="setFilter('done')" style="background:#16a34a;color:#fff">✅ শেষ হয়ে গেছে</button>
+<button class="filter-btn" onclick="setFilter('all')" style="background:#0f172a;color:#fff">সব দেখুন</button>
+<button class="filter-btn" onclick="setFilter('pending')" style="background:#f59e0b;color:#fff">⏳ বাকি কাজ</button>
+<button class="filter-btn" onclick="setFilter('done')" style="background:#16a34a;color:#fff">✅ শেষ হয়ে গেছে</button>
 </div>
 <div id="adminList"></div>
 </div>
 </div>
 <div id="tabWebsite" class="admin-tab-content">
 <div class="admin-section">
-<h3 style="margin-top:0">⚙️ Website Edit - আলাদা জায়গা</h3>
+<h3 style="margin-top:0">⚙️ Website Edit</h3>
 <label class="label">দোকানের নাম</label><input id="setShop">
-<label class="label">ইউপিআই আইডি *</label><input id="setUpi" placeholder="তোমার ইউপিআই আইডি লিখো">
-<label class="label">ইউপিআই নাম *</label><input id="setUpiName" placeholder="তোমার নাম লিখো">
-<label class="label">সাপোর্ট / হোয়াটসঅ্যাপ নম্বর</label><input id="setSupport">
+<label class="label">ইউপিআই আইডি *</label><input id="setUpi">
+<label class="label">ইউপিআই নাম *</label><input id="setUpiName">
+<label class="label">সাপোর্ট নম্বর</label><input id="setSupport">
 <label class="label">অ্যাডমিন পাসওয়ার্ড</label>
 <div style="display:flex;gap:8px;align-items:center">
 <input id="setPass" type="password" style="flex:1">
@@ -148,15 +147,15 @@ button:disabled{opacity:0.6;cursor:not-allowed}
 </div>
 <div id="tabAd" class="admin-tab-content">
 <div class="admin-section">
-<h3 style="margin-top:0">📢 Add / Notification - আলাদা জায়গা</h3>
+<h3 style="margin-top:0">📢 Add / Notification</h3>
 <label class="label">উপরে হলুদ ব্যানারে কি লিখবে?</label>
-<input id="setAnnounce" placeholder="যেমন: আজ অফার চলছে - 10 টা কার্ডে 1 টা ফ্রি">
+<input id="setAnnounce" placeholder="যেমন: আজ অফার চলছে">
 <label class="label">Add এর Title</label>
-<input id="setAdTitle" placeholder="যেমন: নতুন অফার - PVC Card মাত্র 50 টাকা">
+<input id="setAdTitle">
 <label class="label">Add এর ছোট লেখা</label>
-<textarea id="setAdDesc" placeholder="Add এর নিচে কি লিখবে"></textarea>
+<textarea id="setAdDesc"></textarea>
 <label class="label">Add এর ছবির লিংক</label>
-<input id="setAdImg" placeholder="https://... ছবির লিংক">
+<input id="setAdImg" placeholder="https://...">
 <label class="label">Add এ ক্লিক করলে কোথায় যাবে?</label>
 <input id="setAdLink" placeholder="https://wa.me/917318889695">
 <div style="display:flex;gap:8px">
@@ -169,6 +168,8 @@ button:disabled{opacity:0.6;cursor:not-allowed}
 </div>
 </div>
 <script>
+let CLOUD_NAME = "cc1kjjq";
+let UPLOAD_PRESET = "pvc preset";
 let SCRIPT_URL = "https://script.google.com/macros/s/AKfycby5KzdDSHsXALuZTHzXaiErw00zUwXwS8wPf-wgyttc490ld04cNFqLJqJpEiGq5Bpxaw/exec";
 let SHEET_URL = "https://docs.google.com/spreadsheets/d/1fLCYweDdn8DGIts1uKu__gPNc8_ftOWDbz1AKE-1Yp8/edit?usp=sharing";
 let settings = JSON.parse(localStorage.getItem('dsk_settings')||'{}');
@@ -204,10 +205,7 @@ function applySettings(){
     let qrData = `upi://pay?pa=${settings.upi}&pn=${encodeURIComponent(settings.upiName)}&cu=INR`;
     document.getElementById('qrImg').src = 'https://api.qrserver.com/v1/create-qr-code/?size=180x180&data='+encodeURIComponent(qrData);
     document.getElementById('upiLink').href = qrData;
-  } else {
-    document.getElementById('qrMsg').style.display='block';
-    document.getElementById('qrImg').style.display='none';
-  }
+  } else { document.getElementById('qrMsg').style.display='block'; document.getElementById('qrImg').style.display='none'; }
   document.getElementById('setPrice1').value = settings.price1;
   document.getElementById('setPrice2').value = settings.price2;
   document.getElementById('setThreshold').value = settings.threshold;
@@ -222,14 +220,10 @@ function applySettings(){
   document.getElementById('setAdImg').value = settings.adImg||'';
   document.getElementById('setAdLink').value = settings.adLink||'';
   document.getElementById('adPreviewText').innerText = settings.announce ? 'Preview: '+settings.announce : 'এখনো কোনো Notification লেখা হয়নি';
-  showAd();
-  calcPrice();
+  showAd(); calcPrice();
 }
 function showAd(){
-  if(settings.adOn==='ON' && settings.announce){
-    document.getElementById('announceBar').style.display='block';
-    document.getElementById('announceText').innerText = settings.announce;
-  } else { document.getElementById('announceBar').style.display='none'; }
+  if(settings.adOn==='ON' && settings.announce){ document.getElementById('announceBar').style.display='block'; document.getElementById('announceText').innerText = settings.announce; } else { document.getElementById('announceBar').style.display='none'; }
   if(settings.adOn==='ON' && (settings.adTitle || settings.adImg)){
     document.getElementById('adBox').style.display='block';
     document.getElementById('adTitle').innerText = settings.adTitle||'';
@@ -295,10 +289,19 @@ document.getElementById('cpdf').addEventListener('change', function(){
     }
   }, 300);
 });
-function readFileAsDataURL(file){return new Promise((resolve)=>{let r=new FileReader();r.onload=()=>resolve({name:file.name, data:r.result});r.readAsDataURL(file);});}
 function closePopup(){document.getElementById('successPopup').style.display='none';}
 function checkMyStatusAfterPopup(){closePopup();document.getElementById('checkMobile').value=lastOrderedMobile;checkStatus();window.scrollTo(0,document.getElementById('statusResult').offsetTop-20);}
 function sendToSheet(data){ try{ fetch(SCRIPT_URL, {method:'POST', mode:'no-cors', headers:{'Content-Type':'text/plain'}, body: JSON.stringify(data)}); }catch(e){} }
+async function uploadToCloudinary(file, orderId){
+  let fd = new FormData();
+  fd.append('file', file);
+  fd.append('upload_preset', UPLOAD_PRESET);
+  fd.append('folder', 'pvc_orders');
+  fd.append('public_id', orderId + "_" + Date.now() + "_" + file.name.replace(/[^a-zA-Z0-9]/g,'_'));
+  let res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUD_NAME}/raw/upload`, {method:'POST', body: fd});
+  let j = await res.json();
+  return j;
+}
 async function placeOrder(){
   if(isOrdering){ alert('Order hocche, ektu wait koro...'); return; }
   isOrdering = true;
@@ -334,20 +337,32 @@ async function placeOrder(){
   document.getElementById('popPayment').innerText='⏳ পেমেন্ট Admin Check Korbe';
   document.getElementById('popStatus').innerText='⏳ প্রিন্টিং-এ আছে';
   document.getElementById('successPopup').style.display='flex';
-  document.getElementById('orderResult').innerHTML=`<div style="background:#dcfce7;padding:12px;border-radius:8px"><b>অর্ডার সফল!</b><br>অর্ডার: <b>${orderId}</b> | টোকেন: <b>${tokenNo}</b><br>মোট: ${total} টাকা | ফাইল ব্যাকগ্রাউন্ডে আপলোড হচ্ছে...</div>`;
+  document.getElementById('orderResult').innerHTML=`<div style="background:#dcfce7;padding:12px;border-radius:8px"><b>অর্ডার সফল!</b><br>অর্ডার: <b>${orderId}</b> | টোকেন: <b>${tokenNo}</b><br>মোট: ${total} টাকা | ফাইল Cloudinary-তে যাচ্ছে...</div>`;
   let filesCopy = Array.from(files);
   let fileNames = filesCopy.map(f=>f.name).join(', ');
   sendToSheet({id:orderId, tokenNo:tokenNo, name:name, mobile:mobile, count:count, total:total, date:new Date().toLocaleString(), status:'Pending', payment:'PENDING_CHECK', print:'NO', fileName:fileNames});
-  let o={id:orderId,tokenNo:tokenNo,name:name,mobile:mobile,count:count,total:total,files:[],fileName:fileNames,payment:'PENDING_CHECK',print:'NO',downloaded:false,status:'Pending',date:new Date().toLocaleString(),seen:false};
+  let o={id:orderId,tokenNo:tokenNo,name:name,mobile:mobile,count:count,total:total,files:[],fileName:fileNames,cloudLinks:[],cloudId:'',payment:'PENDING_CHECK',print:'NO',downloaded:false,status:'Pending',date:new Date().toLocaleString(),seen:false};
   orders.push(o);localStorage.setItem('dsk_orders',JSON.stringify(orders));
   if(document.getElementById('adminControls').style.display==='block') renderAdmin();
   updateBadge();
   setTimeout(async ()=>{
-    let allFiles=[];
-    for(let f of filesCopy){ try{ allFiles.push(await readFileAsDataURL(f)); }catch(e){} }
+    let cloudLinks=[]; let firstCloudId='';
+    for(let f of filesCopy){
+      try{
+        let up = await uploadToCloudinary(f, orderId);
+        if(up.secure_url){ cloudLinks.push({name:f.name, url:up.secure_url, public_id:up.public_id}); if(!firstCloudId) firstCloudId = up.public_id; }
+      }catch(e){}
+    }
     let idx = orders.findIndex(x=>x.id===orderId);
-    if(idx!==-1){ orders[idx].files=allFiles; saveOrders(); if(document.getElementById('adminControls').style.display==='block') renderAdmin(); }
-    document.getElementById('orderResult').innerHTML=`<div style="background:#dcfce7;padding:12px;border-radius:8px"><b>অর্ডার সফল!</b><br>অর্ডার: <b>${orderId}</b> | টোকেন: <b>${tokenNo}</b><br>✅ সব ফাইল আপলোড হয়ে গেছে</div>`;
+    if(idx!==-1){
+      orders[idx].cloudLinks = cloudLinks;
+      orders[idx].cloudId = firstCloudId;
+      orders[idx].fileLink = cloudLinks.map(c=>c.url).join(', ');
+      saveOrders();
+      sendToSheet({id:orderId, tokenNo:tokenNo, name:name, mobile:mobile, count:count, total:total, date:orders[idx].date, status:'Pending', payment:'PENDING_CHECK', print:'NO', fileName:fileNames, fileLink:orders[idx].fileLink, cloudId:firstCloudId});
+      if(document.getElementById('adminControls').style.display==='block') renderAdmin();
+    }
+    document.getElementById('orderResult').innerHTML=`<div style="background:#dcfce7;padding:12px;border-radius:8px"><b>অর্ডার সফল!</b><br>অর্ডার: <b>${orderId}</b> | টোকেন: <b>${tokenNo}</b><br>✅ সব ফাইল Cloudinary-তে চলে গেছে</div>`;
   }, 100);
   setTimeout(()=>{
     isOrdering = false;
@@ -368,7 +383,7 @@ async function placeOrder(){
     isUploaded=false;
   }, 1000);
 }
-function checkStatus(){let m=document.getElementById('checkMobile').value.trim();let found=orders.filter(o=>o.mobile===m);if(found.length===0){document.getElementById('statusResult').innerHTML='<p style="color:red">এই নম্বরে অর্ডার পাইনি। নম্বরটা ঠিক আছে তো? অর্ডার করার ফোনেই চেক করতে হবে।</p>';return;}let h='';found.forEach(o=>{h+=`<div class="order-card" style="border:2px solid #2563eb"><b>অর্ডার: ${o.id}</b><br><b style="font-size:20px;color:#dc2626">টোকেন: ${o.tokenNo}</b><br>নাম: ${o.name}<br>পেমেন্ট: <b>${o.payment==='YES'?'✅ পেমেন্ট হয়ে গেছে':o.payment==='PENDING_CHECK'?'⏳ পেমেন্ট Admin Check Korche':'❌ বাকি আছে'}</b><br>প্রিন্ট: <b>${o.print==='YES'?'✅ প্রিন্ট হয়ে গেছে':'⏳ বাকি আছে'}</b><br>স্ট্যাটাস: <b>${o.status==='Done'?'✅ কাজ শেষ - নিয়ে যেতে পারো':'⏳ কাজ চলছে - প্রিন্টিং-এ আছে'}</b><br><small>${o.date}</small></div>`;});document.getElementById('statusResult').innerHTML=h;}
+function checkStatus(){let m=document.getElementById('checkMobile').value.trim();let found=orders.filter(o=>o.mobile===m);if(found.length===0){document.getElementById('statusResult').innerHTML='<p style="color:red">এই নম্বরে অর্ডার পাইনি।</p>';return;}let h='';found.forEach(o=>{h+=`<div class="order-card" style="border:2px solid #2563eb"><b>অর্ডার: ${o.id}</b><br><b style="font-size:20px;color:#dc2626">টোকেন: ${o.tokenNo}</b><br>নাম: ${o.name}<br>পেমেন্ট: <b>${o.payment==='YES'?'✅ পেমেন্ট হয়ে গেছে':o.payment==='PENDING_CHECK'?'⏳ পেমেন্ট Admin Check Korche':'❌ বাকি আছে'}</b><br>প্রিন্ট: <b>${o.print==='YES'?'✅ প্রিন্ট হয়ে গেছে':'⏳ বাকি আছে'}</b><br>স্ট্যাটাস: <b>${o.status==='Done'?'✅ কাজ শেষ - নিয়ে যেতে পারো':'⏳ কাজ চলছে'}</b><br><small>${o.date}</small></div>`;});document.getElementById('statusResult').innerHTML=h;}
 let tapCount=0, tapTimer=null;
 function secretTap(){ tapCount++; clearTimeout(tapTimer); tapTimer=setTimeout(()=>{tapCount=0;},1500); if(tapCount>=5){ tapCount=0; showAdmin(); } }
 function showAdmin(){document.getElementById('adminBox').style.display='block';window.scrollTo(0,document.body.scrollHeight);}
@@ -387,9 +402,19 @@ function setFilter(f){ currentFilter=f; renderAdmin(); }
 function saveOrders(){ localStorage.setItem('dsk_orders', JSON.stringify(orders)); }
 async function downloadZip(i){
   let o = orders[i];
-  if(!o.files || o.files.length===0){ alert('এই অর্ডারে ফাইল নেই'); return; }
+  let links = o.cloudLinks || [];
+  if(links.length===0 && o.fileLink){
+    links = o.fileLink.split(',').map(u=>({name:o.id+'_file.pdf', url:u.trim()}));
+  }
+  if(links.length===0){ alert('এই অর্ডারের ফাইল Cloudinary-তে এখনো আসেনি, একটু পরে Refresh করে দেখো'); return; }
+  if(links.length===1){ window.open(links[0].url, "_blank"); return; }
   let zip = new JSZip();
-  o.files.forEach(f=>{ let base64 = f.data.split(',')[1]; zip.file(f.name, base64, {base64:true}); });
+  for(let l of links){
+    try{
+      let r = await fetch(l.url); let b = await r.blob();
+      zip.file(l.name || 'file.pdf', b);
+    }catch(e){}
+  }
   let blob = await zip.generateAsync({type:"blob"});
   let a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = o.id + "_" + o.name + ".zip"; a.click();
   orders[i].downloaded = true; saveOrders(); renderAdmin(); alert('জিপ ডাউনলোড হয়ে গেছে!');
@@ -402,14 +427,18 @@ function renderAdmin(){
   list.forEach((o)=>{
     let realIdx = orders.findIndex(x=>x.id===o.id);
     let isDone = o.status==='Done';
+    let cloudHtml = '';
+    if(o.cloudLinks && o.cloudLinks.length>0){
+      cloudHtml = o.cloudLinks.map(c=>`<a href="${c.url}" target="_blank"><button style="background:#0ea5e9;color:#fff;padding:8px">📄 ${c.name} ডাউনলোড</button></a>`).join('');
+    } else if(o.fileLink){
+      cloudHtml = `<a href="${o.fileLink}" target="_blank"><button style="background:#0ea5e9;color:#fff;padding:8px">📄 Drive / Cloud লিংক খুলুন</button></a>`;
+    }
     h+=`<div class="order-card ${isDone?'done-card':''}">
-    ${isDone ? '<div class="done">✅ খোলা হয়েছে / কাজ হয়ে গেছে</div>' : '<div style="background:#fef3c7;color:#92400e;padding:8px;border-radius:8px;font-weight:bold;text-align:center">⏳ এখনো বাকি আছে</div>'}
+    ${isDone ? '<div class="done">✅ কাজ হয়ে গেছে</div>' : '<div style="background:#fef3c7;color:#92400e;padding:8px;border-radius:8px;font-weight:bold;text-align:center">⏳ এখনো বাকি আছে</div>'}
     <b>${o.id}</b> | টোকেন: <b>${o.tokenNo||'-'}</b> - ${o.date}<br><b>${o.name}</b> | ${o.mobile}<br>কার্ড: ${o.count} টা | মোট: ${o.total} টাকা<br>
-    ফাইল: ${o.fileName}<br>
+    ফাইল: ${o.fileName}<br>${cloudHtml}
     <div style="background:#fff3cd;padding:8px;border-radius:8px;margin:6px 0"><b>Payment:</b> ${o.payment} | <b>Print:</b> ${o.print} | <b>Status:</b> ${o.status}</div>
-    ${o.downloaded ? '<div class="done">✅ ডাউনলোড হয়ে গেছে</div>' : '<div style="color:#dc2626;font-weight:bold">⏳ এখনো ডাউনলোড হয়নি</div>'}
-    ${o.fileLink ? `<a href="${o.fileLink}" target="_blank"><button style="background:#2563eb;color:#fff">📁 ড্রাইভ থেকে ডাউনলোড</button></a>` : ''}
-    <button onclick="downloadZip(${realIdx})" style="background:#7c3aed;color:#fff">📦 জিপ ফোল্ডারে ডাউনলোড করো (${o.count} টা ফাইল)</button>
+    <button onclick="downloadZip(${realIdx})" style="background:#7c3aed;color:#fff">📦 জিপ ডাউনলোড করো - যেকোনো ফোন থেকে হবে</button>
     <button onclick="markDone(${realIdx})" style="background:${isDone?'#16a34a':'#f59e0b'};color:#fff">${isDone?'✅ কাজ শেষ':'⏳ কাজ শেষ করুন'}</button>
     ${isDone ? `<button onclick="markPending(${realIdx})" style="background:#64748b;color:#fff">↩️ আবার বাকি করুন</button>` : ''}
     <div style="display:flex;gap:8px">
@@ -422,7 +451,7 @@ function renderAdmin(){
       <button onclick="setPrint(${realIdx},'NO')" style="background:${o.print==='NO'?'#dc2626':'#e2e8f0'};color:${o.print==='NO'?'#fff':'#000'}">না ❌</button>
       </div>
     </div>
-    <button onclick="deleteOrder(${realIdx})" style="background:#dc2626;color:#fff">🗑️ ডিলিট - সব ডিভাইস থেকে মুছবে</button></div>`;
+    <button onclick="deleteOrder(${realIdx})" style="background:#dc2626;color:#fff">🗑️ ডিলিট - Sheet + Cloudinary থেকে মুছবে</button></div>`;
   });
   document.getElementById('adminList').innerHTML=h;
 }
@@ -431,42 +460,41 @@ function markPending(i){ orders[i].status='Pending'; saveOrders(); renderAdmin()
 function setPayment(i,val){
   orders[i].payment=val;
   saveOrders(); renderAdmin(); updateBadge();
-  alert(val==='YES' ? '✅ Payment YES - সব ডিভাইসে আপডেট হয়ে যাবে' : '❌ Payment NO');
+  alert(val==='YES' ? '✅ Payment YES' : '❌ Payment NO');
   sendToSheet({action:'updatePayment', id:orders[i].id, payment:val});
 }
 function setPrint(i,val){
   orders[i].print=val;
   saveOrders(); renderAdmin(); updateBadge();
-  alert(val==='YES' ? '✅ Print YES - সব ডিভাইসে আপডেট হয়ে যাবে' : '❌ Print NO');
+  alert(val==='YES' ? '✅ Print YES' : '❌ Print NO');
   sendToSheet({action:'updatePrint', id:orders[i].id, print:val});
 }
 function deleteOrder(i){
-  if(!confirm('ডিলিট করবো? এইটা সব ডিভাইস আর Google Sheet থেকে মুছে যাবে।'))return;
+  if(!confirm('ডিলিট করবো? Sheet + Cloudinary দুটো থেকেই মুছে যাবে, জায়গা ফাঁকা হয়ে যাবে।'))return;
   let delId = orders[i].id;
+  let delCloudId = orders[i].cloudId;
+  let delLinks = orders[i].cloudLinks || [];
   orders.splice(i,1); saveOrders(); renderAdmin(); updateBadge();
   sendToSheet({action:'delete', id:delId});
-  alert('🗑️ ডিলিট হয়ে গেছে - ফোনে Admin খুললে আর দেখাবে না');
+  if(delCloudId) sendToSheet({action:'deleteCloud', publicId:delCloudId});
+  delLinks.forEach(l=>{ if(l.public_id && l.public_id!==delCloudId) sendToSheet({action:'deleteCloud', publicId:l.public_id}); });
+  alert('🗑️ ডিলিট হয়ে গেছে - Sheet + Cloudinary থেকে মুছে গেছে');
 }
 async function loadFromSheet(showAlert){
   if(!SCRIPT_URL || SCRIPT_URL.includes("PASTE")){ if(showAlert) alert('আগে SCRIPT_URL বসাও!'); return; }
   try{
     let res = await fetch(SCRIPT_URL); let rows = await res.json();
     let sheetOrders=[];
-    for(let i=1;i<rows.length;i++){let r=rows[i]; if(!r[0]) continue; sheetOrders.push({id:r[0],tokenNo:r[1],name:r[2],mobile:String(r[3]),count:r[4],total:r[5],date:r[6],fileLink:r[7],fileName:r[7]||'ড্রাইভে আছে',payment:r[8]||'PENDING_CHECK',print:r[10]||'NO',downloaded:false,status:r[9]||'Pending',seen:true, files:[]});}
-    let sheetIds = sheetOrders.map(x=>x.id);
+    for(let i=1;i<rows.length;i++){let r=rows[i]; if(!r[0]) continue; sheetOrders.push({id:r[0],tokenNo:r[1],name:r[2],mobile:String(r[3]),count:r[4],total:r[5],date:r[6],fileLink:r[7],fileName:r[7]||'ফাইল আছে',payment:r[8]||'PENDING_CHECK',print:r[10]||'NO',cloudId:r[11]||'',downloaded:false,status:r[9]||'Pending',seen:true, files:[], cloudLinks:[]});}
     let newOrders = [];
     sheetOrders.forEach(so=>{
       let local = orders.find(m=>m.id===so.id);
-      if(local){ local.payment=so.payment; local.status=so.status; local.print=so.print; if(so.fileLink) local.fileLink=so.fileLink; newOrders.push(local); }
+      if(local){ local.payment=so.payment; local.status=so.status; local.print=so.print; if(so.fileLink) local.fileLink=so.fileLink; if(so.cloudId) local.cloudId=so.cloudId; newOrders.push(local); }
       else { newOrders.push(so); }
     });
-    let removed = orders.filter(o=>!sheetIds.includes(o.id) && o.id && o.id.startsWith('PVC-'));
-    if(removed.length>0 && showAlert!==false){
-      // Sheet e nei mane onno device theke delete hoyeche
-    }
     orders = newOrders;
     saveOrders(); renderAdmin(); updateBadge();
-    if(showAlert) alert('Sync হয়ে গেছে! সব ডিভাইসের আপডেট চলে এসেছে।');
+    if(showAlert) alert('Sync হয়ে গেছে!');
   }catch(e){ if(showAlert) alert('শীট থেকে আনতে পারিনি'); }
 }
 function exportExcel(){ window.open(SHEET_URL, "_blank"); }
