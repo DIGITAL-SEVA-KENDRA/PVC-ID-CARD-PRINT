@@ -297,8 +297,7 @@ async function uploadToCloudinary(file, orderId){
   fd.append('file', file);
   fd.append('upload_preset', UPLOAD_PRESET);
   fd.append('folder', 'pvc_orders');
-  fd.append('access_mode', 'public');
-  fd.append('type', 'upload');
+  
   fd.append('public_id', orderId + "_" + Date.now() + "_" + file.name.replace(/[^a-zA-Z0-9]/g,'_'));
   let res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUD_NAME}/raw/upload`, {method:'POST', body: fd});
   let j = await res.json();
