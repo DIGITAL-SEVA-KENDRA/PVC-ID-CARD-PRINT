@@ -126,6 +126,7 @@ if(!settings.price1) settings = {price1:80, price2:70, threshold:4, shop:'ডি
 let currentFilter = 'all';
 let lastOrderedMobile = '';
 let isUploaded = false;
+let isOrdering = false;
 function saveSettingsToStorage(){localStorage.setItem('dsk_settings', JSON.stringify(settings)); applySettings();}
 function applySettings(){
   document.getElementById('priceHead').innerText = `১-${settings.threshold-1} কার্ড = ${settings.price1}/- | ${settings.threshold}+ কার্ড = ${settings.price2}/- প্রতি কার্ড`;
@@ -205,31 +206,74 @@ function readFileAsDataURL(file){return new Promise((resolve)=>{let r=new FileRe
 function closePopup(){document.getElementById('successPopup').style.display='none';}
 function checkMyStatusAfterPopup(){closePopup();document.getElementById('checkMobile').value=lastOrderedMobile;checkStatus();window.scrollTo(0,document.getElementById('statusResult').offsetTop-20);}
 async function placeOrder(){
-  let name=document.getElementById('cname').value.trim();let mobile=document.getElementById('cmobile').value.trim();let count=parseInt(document.getElementById('ccount').value);let files=document.getElementById('cpdf').files;
-  if(!name||!mobile||!count||files.length===0){alert('নাম, মোবাইল আর পিডিএফ দিন');return;}
-  if(!isUploaded){alert('ফাইল আপলোড হচ্ছে, 100% হওয়া পর্যন্ত অপেক্ষা করো');return;}
-  let total=calcPrice();orderCounter++;localStorage.setItem('dsk_counter',orderCounter);
+  if(isOrdering){ alert('Order hocche, ektu wait koro...'); return; }
+  isOrdering = true;
+  document.getElementById('mainOrderBtn').disabled = true;
+  document.getElementById('mainOrderBtn').innerText = '⏳ Order hocche, wait koro...';
+  let name=document.getElementById('cname').value.trim();
+  let mobile=document.getElementById('cmobile').value.trim();
+  let count=parseInt(document.getElementById('ccount').value);
+  let files=document.getElementById('cpdf').files;
+  if(!name||!mobile||!count||files.length===0){
+    alert('নাম, মোবাইল আর পিডিএফ দিন');
+    isOrdering = false;
+    document.getElementById('mainOrderBtn').disabled = false;
+    document.getElementById('mainOrderBtn').innerText = '✅ এইখানে চাপ দিয়ে অর্ডার কনফার্ম করো';
+    return;
+  }
+  if(!isUploaded){
+    alert('ফাইল আপলোড হচ্ছে, 100% হওয়া পর্যন্ত অপেক্ষা করো');
+    isOrdering = false;
+    document.getElementById('mainOrderBtn').disabled = false;
+    return;
+  }
+  let total=calcPrice();
+  orderCounter++; localStorage.setItem('dsk_counter',orderCounter);
   let samePhoneCount = orders.filter(x => x.mobile === mobile).length;
   let tokenNo = "T-" + mobile.slice(-4) + "-" + (samePhoneCount + 1);
-  let allFiles=[];for(let f of files){ allFiles.push(await readFileAsDataURL(f)); }
-  let o={id:'PVC-'+orderCounter,tokenNo:tokenNo,name,mobile,count,total,files:allFiles,fileName:allFiles.map(f=>f.name).join(', '),payment:'PENDING_CHECK',print:'NO',downloaded:false,status:'Pending',date:new Date().toLocaleString(),seen:false};
-  orders.push(o);localStorage.setItem('dsk_orders',JSON.stringify(orders));
+  let orderId = 'PVC-'+orderCounter;
   lastOrderedMobile=mobile;
-  document.getElementById('popOrderId').innerText=o.id;
-  document.getElementById('popToken').innerText=o.tokenNo;
-  document.getElementById('popName').innerText=o.name;
-  document.getElementById('popTotal').innerText=o.total;
+  document.getElementById('popOrderId').innerText=orderId;
+  document.getElementById('popToken').innerText=tokenNo;
+  document.getElementById('popName').innerText=name;
+  document.getElementById('popTotal').innerText=total;
   document.getElementById('popPayment').innerText='⏳ পেমেন্ট Admin Check Korbe';
   document.getElementById('popStatus').innerText='⏳ প্রিন্টিং-এ আছে';
   document.getElementById('successPopup').style.display='flex';
-  document.getElementById('orderResult').innerHTML=`<div style="background:#dcfce7;padding:12px;border-radius:8px"><b>অর্ডার সফল!</b><br>অর্ডার: <b>${o.id}</b> | টোকেন: <b>${o.tokenNo}</b><br>মোট: ${total} টাকা | পেমেন্ট: ⏳ Admin Check Korbe</div>`;
-  document.getElementById('cname').value='';document.getElementById('cmobile').value='';document.getElementById('cpdf').value='';document.getElementById('ccount').value='';document.getElementById('pdfCountShow').innerText='কোনো ফাইল আপলোড হয়নি';document.getElementById('pdfCountShow').style.color='#dc2626';document.getElementById('fileListShow').innerHTML='';document.getElementById('uploadProgress').style.display='none';isUploaded=false;
-  document.getElementById('payDoneBtn').disabled=true;document.getElementById('payDoneBtn').innerText='👉 আগে ফাইল আপলোড করো, তারপর পেমেন্ট কনফার্ম করো';document.getElementById('payDoneBtn').style.background='#94a3b8';
-  document.getElementById('mainOrderBtn').disabled=true;document.getElementById('mainOrderBtn').innerText='✅ আগে ফাইল আপলোড করো';document.getElementById('mainOrderBtn').style.background='#94a3b8';
-  let sendData = {id:o.id, tokenNo:o.tokenNo, name:o.name, mobile:o.mobile, count:o.count, total:o.total, date:o.date, status:o.status, payment:o.payment, fileName:o.fileName};
-  try{ await fetch(SCRIPT_URL, {method:'POST', mode:'no-cors', headers:{'Content-Type':'text/plain'}, body: JSON.stringify(sendData)}); }catch(e){}
+  document.getElementById('orderResult').innerHTML=`<div style="background:#dcfce7;padding:12px;border-radius:8px"><b>অর্ডার সফল!</b><br>অর্ডার: <b>${orderId}</b> | টোকেন: <b>${tokenNo}</b><br>মোট: ${total} টাকা | ফাইল ব্যাকগ্রাউন্ডে আপলোড হচ্ছে...</div>`;
+  let filesCopy = Array.from(files);
+  let fileNames = filesCopy.map(f=>f.name).join(', ');
+  let sendData = {id:orderId, tokenNo:tokenNo, name:name, mobile:mobile, count:count, total:total, date:new Date().toLocaleString(), status:'Pending', payment:'PENDING_CHECK', fileName:fileNames};
+  try{ fetch(SCRIPT_URL, {method:'POST', mode:'no-cors', headers:{'Content-Type':'text/plain'}, body: JSON.stringify(sendData)}); }catch(e){}
+  let o={id:orderId,tokenNo:tokenNo,name:name,mobile:mobile,count:count,total:total,files:[],fileName:fileNames,payment:'PENDING_CHECK',print:'NO',downloaded:false,status:'Pending',date:new Date().toLocaleString(),seen:false};
+  orders.push(o);localStorage.setItem('dsk_orders',JSON.stringify(orders));
   if(document.getElementById('adminControls').style.display==='block') renderAdmin();
   updateBadge();
+  setTimeout(async ()=>{
+    let allFiles=[];
+    for(let f of filesCopy){ try{ allFiles.push(await readFileAsDataURL(f)); }catch(e){} }
+    let idx = orders.findIndex(x=>x.id===orderId);
+    if(idx!==-1){ orders[idx].files=allFiles; saveOrders(); if(document.getElementById('adminControls').style.display==='block') renderAdmin(); }
+    document.getElementById('orderResult').innerHTML=`<div style="background:#dcfce7;padding:12px;border-radius:8px"><b>অর্ডার সফল!</b><br>অর্ডার: <b>${orderId}</b> | টোকেন: <b>${tokenNo}</b><br>✅ সব ফাইল আপলোড হয়ে গেছে</div>`;
+  }, 100);
+  setTimeout(()=>{
+    isOrdering = false;
+    document.getElementById('cname').value='';
+    document.getElementById('cmobile').value='';
+    document.getElementById('cpdf').value='';
+    document.getElementById('ccount').value='';
+    document.getElementById('pdfCountShow').innerText='কোনো ফাইল আপলোড হয়নি';
+    document.getElementById('pdfCountShow').style.color='#dc2626';
+    document.getElementById('fileListShow').innerHTML='';
+    document.getElementById('uploadProgress').style.display='none';
+    document.getElementById('payDoneBtn').disabled=true;
+    document.getElementById('payDoneBtn').innerText='👉 আগে ফাইল আপলোড করো, তারপর পেমেন্ট কনফার্ম করো';
+    document.getElementById('payDoneBtn').style.background='#94a3b8';
+    document.getElementById('mainOrderBtn').disabled=true;
+    document.getElementById('mainOrderBtn').innerText='✅ আগে ফাইল আপলোড করো';
+    document.getElementById('mainOrderBtn').style.background='#94a3b8';
+    isUploaded=false;
+  }, 1000);
 }
 function checkStatus(){let m=document.getElementById('checkMobile').value.trim();let found=orders.filter(o=>o.mobile===m);if(found.length===0){document.getElementById('statusResult').innerHTML='<p style="color:red">এই নম্বরে অর্ডার পাইনি। নম্বরটা ঠিক আছে তো? অর্ডার করার ফোনেই চেক করতে হবে।</p>';return;}let h='';found.forEach(o=>{h+=`<div class="order-card" style="border:2px solid #2563eb"><b>অর্ডার: ${o.id}</b><br><b style="font-size:20px;color:#dc2626">টোকেন: ${o.tokenNo}</b><br>নাম: ${o.name}<br>পেমেন্ট: <b>${o.payment==='YES'?'✅ পেমেন্ট হয়ে গেছে':o.payment==='PENDING_CHECK'?'⏳ পেমেন্ট Admin Check Korche':'❌ বাকি আছে'}</b><br>প্রিন্ট: <b>${o.print==='YES'?'✅ প্রিন্ট হয়ে গেছে':'⏳ বাকি আছে'}</b><br>স্ট্যাটাস: <b>${o.status==='Done'?'✅ কাজ শেষ - নিয়ে যেতে পারো':'⏳ কাজ চলছে - প্রিন্টিং-এ আছে'}</b><br><small>${o.date}</small></div>`;});document.getElementById('statusResult').innerHTML=h;}
 let tapCount=0, tapTimer=null;
