@@ -32,7 +32,6 @@ button:disabled{opacity:0.6;cursor:not-allowed}
 </head>
 <body>
 <div id="notifBox" class="notif">🔔 নতুন অর্ডার এসেছে!</div>
-
 <div id="successPopup" class="popup-bg">
   <div class="popup">
     <div style="font-size:50px">✅</div>
@@ -53,15 +52,12 @@ button:disabled{opacity:0.6;cursor:not-allowed}
     <button onclick="checkMyStatusAfterPopup()" style="background:#2563eb;color:#fff">🔍 আমার স্ট্যাটাস দেখুন</button>
   </div>
 </div>
-
 <div class="header" onclick="secretTap()"><h1 id="shopNameHead">ডিজিটাল সেবা কেন্দ্র</h1><p>✨ পিভিসি আইডি কার্ড প্রিন্ট ✨</p><small id="priceHead"></small></div>
-
 <div class="box" style="text-align:center">
 <h2 style="margin:0">📞 কাস্টমার সাপোর্ট</h2>
 <a id="callLink" href="tel:"><button style="background:#0f172a;color:#fff">📞 কল করুন - <span id="supportNumText"></span></button></a>
 <a id="waLink" href=""><button style="background:#25D366;color:#fff">💬 হোয়াটসঅ্যাপ করুন</button></a>
 </div>
-
 <div class="box">
 <h2 style="margin-top:0">🪪 নতুন অর্ডার দিন</h2>
 <input id="cname" placeholder="আপনার নাম *">
@@ -78,7 +74,6 @@ button:disabled{opacity:0.6;cursor:not-allowed}
 <img id="qrImg" src="" width="180" style="display:none"><div id="qrMsg" style="color:red;font-weight:bold">অ্যাডমিন এখনো ইউপিআই বসায়নি</div><br>
 <a id="upiLink" href=""><button id="payBtn" style="background:#facc15;color:#000;font-size:19px;border:3px solid #000;box-shadow:0 0 15px #facc15">📱 জিপে / ফোনপে দিয়ে পেমেন্ট করুন</button></a>
 <button onclick="markPaymentDone()" id="payDoneBtn" disabled style="background:#94a3b8;color:#fff">👉 আগে ফাইল আপলোড করো, তারপর পেমেন্ট কনফার্ম করো</button></div>
-
 <div style="background:#dcfce7;border:3px solid #16a34a;padding:15px;border-radius:16px;margin-top:18px;text-align:center">
 <p style="margin:0 0 8px 0;font-size:18px;font-weight:bold;color:#166534">👇 ধাপ ২: সব হয়ে গেলে এখানে চাপ দাও 👇</p>
 <button onclick="placeOrder()" id="mainOrderBtn" disabled class="order-big-btn" style="background:#94a3b8;color:#fff;font-size:22px;padding:18px;border:3px solid #64748b;box-shadow:0 5px 0 #64748b">✅ আগে ফাইল আপলোড করো</button>
@@ -86,14 +81,12 @@ button:disabled{opacity:0.6;cursor:not-allowed}
 </div>
 <div id="orderResult"></div>
 </div>
-
 <div class="box" style="border:2px solid #2563eb">
 <h2 style="margin-top:0">🔍 কার্ডের বর্তমান অবস্থা দেখুন</h2>
 <input id="checkMobile" placeholder="অর্ডার করা ফোন নম্বর দিয়ে চেক করুন">
 <button onclick="checkStatus()" style="background:#2563eb;color:#fff">প্রিন্ট করা কার্ডের অবস্থা দেখুন</button>
 <div id="statusResult"></div>
 </div>
-
 <div class="box" id="adminBox" style="display:none">
 <h2>🔐 অ্যাডমিন প্যানেল</h2>
 <input id="adminPass" type="password" placeholder="অ্যাডমিন পাসওয়ার্ড">
@@ -125,9 +118,8 @@ button:disabled{opacity:0.6;cursor:not-allowed}
 </div>
 </div>
 </div>
-
 <script>
-let SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzJzUAgv9F_6SN0BKweVileYjv_l_rvMhRO8Z_SP2BRLAyvpeovBLOZd6o3AubY9zLa/exec";
+let SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxjugMvAOPl0qx5shVO1YtVRQt9E0IL-0dWJ0yaGo1dAnoz6Bf9cPhf1ftjKOZKZYNnLw/exec";
 let SHEET_URL = "https://docs.google.com/spreadsheets/d/1fLCYweDdn8DGIts1uKu__gPNc8_ftOWDbz1AKE-1Yp8/edit?usp=sharing";
 let settings = JSON.parse(localStorage.getItem('dsk_settings')||'{}');
 if(!settings.price1) settings = {price1:80, price2:70, threshold:4, shop:'ডিজিটাল সেবা কেন্দ্র', upi:'9382412144@jio', upiName:'susovan duley', support:'7318889695', pass:'Susovan21022000'};
@@ -235,9 +227,7 @@ async function placeOrder(){
   document.getElementById('payDoneBtn').disabled=true;document.getElementById('payDoneBtn').innerText='👉 আগে ফাইল আপলোড করো, তারপর পেমেন্ট কনফার্ম করো';document.getElementById('payDoneBtn').style.background='#94a3b8';
   document.getElementById('mainOrderBtn').disabled=true;document.getElementById('mainOrderBtn').innerText='✅ আগে ফাইল আপলোড করো';document.getElementById('mainOrderBtn').style.background='#94a3b8';
   let sendData = {id:o.id, tokenNo:o.tokenNo, name:o.name, mobile:o.mobile, count:o.count, total:o.total, date:o.date, status:o.status, payment:o.payment, fileName:o.fileName};
-  try{
-    await fetch(SCRIPT_URL, {method:'POST', mode:'no-cors', headers:{'Content-Type':'text/plain'}, body: JSON.stringify(sendData)});
-  }catch(e){}
+  try{ await fetch(SCRIPT_URL, {method:'POST', mode:'no-cors', headers:{'Content-Type':'text/plain'}, body: JSON.stringify(sendData)}); }catch(e){}
   if(document.getElementById('adminControls').style.display==='block') renderAdmin();
   updateBadge();
 }
@@ -312,9 +302,7 @@ async function loadFromSheet(){
     orders=merged; saveOrders(); renderAdmin(); updateBadge(); alert('শীট থেকে এসেছে!'); 
   }catch(e){alert('শীট থেকে আনতে পারিনি - অ্যাপস স্ক্রিপ্ট ডিপ্লয় চেক করো');}
 }
-function exportExcel(){
-  window.open(SHEET_URL, "_blank");
-}
+function exportExcel(){ window.open(SHEET_URL, "_blank"); }
 function markPaymentDone(){
   let btn = document.getElementById('payBtn');
   btn.style.background = '#16a34a';
