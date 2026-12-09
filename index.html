@@ -99,10 +99,12 @@ button:disabled{opacity:0.6;cursor:not-allowed}
 <button onclick="checkStatus()" style="background:#2563eb;color:#fff">প্রিন্ট করা কার্ডের অবস্থা দেখুন</button>
 <div id="statusResult"></div>
 </div>
-
 <div class="box" id="adminBox" style="display:none">
 <h2>🔐 অ্যাডমিন প্যানেল</h2>
-<input id="adminPass" type="password" placeholder="অ্যাডমিন পাসওয়ার্ড">
+<div style="display:flex;gap:8px;align-items:center">
+<input id="adminPass" type="password" placeholder="অ্যাডমিন পাসওয়ার্ড" style="flex:1">
+<button onclick="togglePass('adminPass', this)" style="width:50px;background:#e2e8f0;font-size:18px;padding:12px 0">👁️</button>
+</div>
 <button onclick="loginAdmin()" style="background:#0f172a;color:#fff">লগইন</button>
 <button onclick="logoutAdmin()" style="background:#64748b;color:#fff">লগআউট</button>
 <div id="adminControls" style="display:none">
@@ -111,7 +113,6 @@ button:disabled{opacity:0.6;cursor:not-allowed}
 <button id="tabBtnWebsite" class="admin-tab-btn" onclick="showAdminTab('website')" style="background:#e2e8f0">⚙️ Website Edit</button>
 <button id="tabBtnAd" class="admin-tab-btn" onclick="showAdminTab('ad')" style="background:#e2e8f0">📢 Add চালাও</button>
 </div>
-
 <div id="tabOrders" class="admin-tab-content active-tab">
 <div class="admin-section">
 <h3 style="margin-top:0">📦 সব অর্ডার <span id="adminBadge"></span></h3>
@@ -125,28 +126,28 @@ button:disabled{opacity:0.6;cursor:not-allowed}
 <div id="adminList"></div>
 </div>
 </div>
-
 <div id="tabWebsite" class="admin-tab-content">
 <div class="admin-section">
 <h3 style="margin-top:0">⚙️ Website Edit - আলাদা জায়গা</h3>
-<p style="font-size:13px;color:#64748b">এখানে শুধু ওয়েবসাইটের লেখা, দাম, UPI বদলাবে। অর্ডারের সাথে মিশবে না।</p>
 <label class="label">দোকানের নাম</label><input id="setShop">
 <label class="label">ইউপিআই আইডি *</label><input id="setUpi" placeholder="তোমার ইউপিআই আইডি লিখো">
 <label class="label">ইউপিআই নাম *</label><input id="setUpiName" placeholder="তোমার নাম লিখো">
 <label class="label">সাপোর্ট / হোয়াটসঅ্যাপ নম্বর</label><input id="setSupport">
-<label class="label">অ্যাডমিন পাসওয়ার্ড</label><input id="setPass">
+<label class="label">অ্যাডমিন পাসওয়ার্ড</label>
+<div style="display:flex;gap:8px;align-items:center">
+<input id="setPass" type="password" style="flex:1">
+<button onclick="togglePass('setPass', this)" type="button" style="width:50px;background:#e2e8f0;font-size:18px;padding:12px 0">👁️</button>
+</div>
 <label class="label">১-৩ কার্ডের দাম</label><input id="setPrice1" type="number">
 <label class="label">৪+ কার্ডের দাম</label><input id="setPrice2" type="number">
 <label class="label">কতটা থেকে কম দাম?</label><input id="setThreshold" type="number">
 <button onclick="saveSettings()" style="background:#2563eb;color:#fff">💾 Website সেভ করো</button>
 </div>
 </div>
-
 <div id="tabAd" class="admin-tab-content">
 <div class="admin-section">
 <h3 style="margin-top:0">📢 Add / Notification - আলাদা জায়গা</h3>
-<p style="font-size:13px;color:#64748b">এখানে শুধু Add চালাবে। Website Edit এর সাথে মিশবে না।</p>
-<label class="label">উপরে হলুদ ব্যানারে কি লিখবে? (Notification)</label>
+<label class="label">উপরে হলুদ ব্যানারে কি লিখবে?</label>
 <input id="setAnnounce" placeholder="যেমন: আজ অফার চলছে - 10 টা কার্ডে 1 টা ফ্রি">
 <label class="label">Add এর Title</label>
 <input id="setAdTitle" placeholder="যেমন: নতুন অফার - PVC Card মাত্র 50 টাকা">
@@ -157,13 +158,12 @@ button:disabled{opacity:0.6;cursor:not-allowed}
 <label class="label">Add এ ক্লিক করলে কোথায় যাবে?</label>
 <input id="setAdLink" placeholder="https://wa.me/917318889695">
 <div style="display:flex;gap:8px">
-<button onclick="saveAd('ON')" style="background:#16a34a;color:#fff">✅ Add / Notification চালু করো</button>
+<button onclick="saveAd('ON')" style="background:#16a34a;color:#fff">✅ Add চালু করো</button>
 <button onclick="saveAd('OFF')" style="background:#dc2626;color:#fff">❌ বন্ধ করো</button>
 </div>
-<div style="background:#fff;padding:10px;border-radius:10px;margin-top:10px"><b>Preview:</b><br><span id="adPreviewText" style="color:#92400e"></span></div>
+<div style="background:#fff;padding:10px;border-radius:10px;margin-top:10px"><b>Preview:</b><br><span id="adPreviewText"></span></div>
 </div>
 </div>
-
 </div>
 </div>
 <script>
@@ -175,6 +175,10 @@ let currentFilter = 'all';
 let lastOrderedMobile = '';
 let isUploaded = false;
 let isOrdering = false;
+function togglePass(id, btn){
+  let input = document.getElementById(id);
+  if(input.type === 'password'){ input.type = 'text'; btn.innerText = '🙈'; btn.style.background = '#facc15'; } else { input.type = 'password'; btn.innerText = '👁️'; btn.style.background = '#e2e8f0'; }
+}
 function showAdminTab(tab){
   document.querySelectorAll('.admin-tab-content').forEach(el=>el.classList.remove('active-tab'));
   document.querySelectorAll('.admin-tab-btn').forEach(el=>el.classList.remove('active'));
@@ -222,18 +226,14 @@ function showAd(){
   if(settings.adOn==='ON' && settings.announce){
     document.getElementById('announceBar').style.display='block';
     document.getElementById('announceText').innerText = settings.announce;
-  } else {
-    document.getElementById('announceBar').style.display='none';
-  }
+  } else { document.getElementById('announceBar').style.display='none'; }
   if(settings.adOn==='ON' && (settings.adTitle || settings.adImg)){
     document.getElementById('adBox').style.display='block';
     document.getElementById('adTitle').innerText = settings.adTitle||'';
     document.getElementById('adDesc').innerText = settings.adDesc||'';
     if(settings.adImg){ document.getElementById('adImg').style.display='block'; document.getElementById('adImg').src=settings.adImg; } else { document.getElementById('adImg').style.display='none'; }
     document.getElementById('adLink').href = settings.adLink||'#';
-  } else {
-    document.getElementById('adBox').style.display='none';
-  }
+  } else { document.getElementById('adBox').style.display='none'; }
 }
 function closeAnnounce(){ document.getElementById('announceBar').style.display='none'; }
 function saveAd(status){
@@ -244,7 +244,7 @@ function saveAd(status){
   settings.adLink=document.getElementById('setAdLink').value;
   settings.adOn=status;
   saveSettingsToStorage();
-  alert(status==='ON' ? '✅ Add / Notification চালু হয়ে গেছে' : '❌ Add / Notification বন্ধ করে দিলাম');
+  alert(status==='ON' ? '✅ Add চালু হয়ে গেছে' : '❌ Add বন্ধ করে দিলাম');
 }
 function saveSettings(){
   settings.shop=document.getElementById('setShop').value||settings.shop;
@@ -295,6 +295,7 @@ document.getElementById('cpdf').addEventListener('change', function(){
 function readFileAsDataURL(file){return new Promise((resolve)=>{let r=new FileReader();r.onload=()=>resolve({name:file.name, data:r.result});r.readAsDataURL(file);});}
 function closePopup(){document.getElementById('successPopup').style.display='none';}
 function checkMyStatusAfterPopup(){closePopup();document.getElementById('checkMobile').value=lastOrderedMobile;checkStatus();window.scrollTo(0,document.getElementById('statusResult').offsetTop-20);}
+function sendToSheet(data){ try{ fetch(SCRIPT_URL, {method:'POST', mode:'no-cors', headers:{'Content-Type':'text/plain'}, body: JSON.stringify(data)}); }catch(e){} }
 async function placeOrder(){
   if(isOrdering){ alert('Order hocche, ektu wait koro...'); return; }
   isOrdering = true;
@@ -333,8 +334,7 @@ async function placeOrder(){
   document.getElementById('orderResult').innerHTML=`<div style="background:#dcfce7;padding:12px;border-radius:8px"><b>অর্ডার সফল!</b><br>অর্ডার: <b>${orderId}</b> | টোকেন: <b>${tokenNo}</b><br>মোট: ${total} টাকা | ফাইল ব্যাকগ্রাউন্ডে আপলোড হচ্ছে...</div>`;
   let filesCopy = Array.from(files);
   let fileNames = filesCopy.map(f=>f.name).join(', ');
-  let sendData = {id:orderId, tokenNo:tokenNo, name:name, mobile:mobile, count:count, total:total, date:new Date().toLocaleString(), status:'Pending', payment:'PENDING_CHECK', fileName:fileNames};
-  try{ fetch(SCRIPT_URL, {method:'POST', mode:'no-cors', headers:{'Content-Type':'text/plain'}, body: JSON.stringify(sendData)}); }catch(e){}
+  sendToSheet({id:orderId, tokenNo:tokenNo, name:name, mobile:mobile, count:count, total:total, date:new Date().toLocaleString(), status:'Pending', payment:'PENDING_CHECK', print:'NO', fileName:fileNames});
   let o={id:orderId,tokenNo:tokenNo,name:name,mobile:mobile,count:count,total:total,files:[],fileName:fileNames,payment:'PENDING_CHECK',print:'NO',downloaded:false,status:'Pending',date:new Date().toLocaleString(),seen:false};
   orders.push(o);localStorage.setItem('dsk_orders',JSON.stringify(orders));
   if(document.getElementById('adminControls').style.display==='block') renderAdmin();
@@ -382,7 +382,7 @@ function setFilter(f){ currentFilter=f; renderAdmin(); }
 function saveOrders(){ localStorage.setItem('dsk_orders', JSON.stringify(orders)); }
 async function downloadZip(i){
   let o = orders[i];
-  if(!o.files || o.files.length===0){ alert('এই অর্ডারে ফাইল নেই, শীট থেকে ড্রাইভ লিংক দিয়ে ডাউনলোড করো'); return; }
+  if(!o.files || o.files.length===0){ alert('এই অর্ডারে ফাইল নেই'); return; }
   let zip = new JSZip();
   o.files.forEach(f=>{ let base64 = f.data.split(',')[1]; zip.file(f.name, base64, {base64:true}); });
   let blob = await zip.generateAsync({type:"blob"});
@@ -398,42 +398,42 @@ function renderAdmin(){
     let realIdx = orders.findIndex(x=>x.id===o.id);
     let isDone = o.status==='Done';
     h+=`<div class="order-card ${isDone?'done-card':''}">
-    ${isDone ? '<div class="done">✅ খোলা হয়েছে / কাজ হয়ে গেছে</div>' : '<div style="background:#fef3c7;color:#92400e;padding:8px;border-radius:8px;font-weight:bold;text-align:center">⏳ এখনো বাকি আছে - এখনো খোলা হয়নি</div>'}
+    ${isDone ? '<div class="done">✅ খোলা হয়েছে / কাজ হয়ে গেছে</div>' : '<div style="background:#fef3c7;color:#92400e;padding:8px;border-radius:8px;font-weight:bold;text-align:center">⏳ এখনো বাকি আছে</div>'}
     <b>${o.id}</b> | টোকেন: <b>${o.tokenNo||'-'}</b> - ${o.date}<br><b>${o.name}</b> | ${o.mobile}<br>কার্ড: ${o.count} টা | মোট: ${o.total} টাকা<br>
     ফাইল: ${o.fileName}<br>
-    <div style="background:#fff3cd;padding:8px;border-radius:8px;margin:6px 0"><b>Payment ekhon:</b> ${o.payment} | <b>Print ekhon:</b> ${o.print}</div>
+    <div style="background:#fff3cd;padding:8px;border-radius:8px;margin:6px 0"><b>Payment:</b> ${o.payment} | <b>Print:</b> ${o.print} | <b>Status:</b> ${o.status}</div>
     ${o.downloaded ? '<div class="done">✅ ডাউনলোড হয়ে গেছে</div>' : '<div style="color:#dc2626;font-weight:bold">⏳ এখনো ডাউনলোড হয়নি</div>'}
     ${o.fileLink ? `<a href="${o.fileLink}" target="_blank"><button style="background:#2563eb;color:#fff">📁 ড্রাইভ থেকে ডাউনলোড</button></a>` : ''}
     <button onclick="downloadZip(${realIdx})" style="background:#7c3aed;color:#fff">📦 জিপ ফোল্ডারে ডাউনলোড করো (${o.count} টা ফাইল)</button>
-    <button onclick="markDone(${realIdx})" style="background:${isDone?'#16a34a':'#f59e0b'};color:#fff">${isDone?'✅ কাজ শেষ':'⏳ কাজ শেষ করুন - খোলা হয়েছে'}</button>
+    <button onclick="markDone(${realIdx})" style="background:${isDone?'#16a34a':'#f59e0b'};color:#fff">${isDone?'✅ কাজ শেষ':'⏳ কাজ শেষ করুন'}</button>
     ${isDone ? `<button onclick="markPending(${realIdx})" style="background:#64748b;color:#fff">↩️ আবার বাকি করুন</button>` : ''}
     <div style="display:flex;gap:8px">
-      <div style="flex:1"><b>পেমেন্ট - Admin ঠিক করবে:</b><br>
-      <button onclick="setPayment(${realIdx},'YES')" style="background:${o.payment==='YES'?'#16a34a':'#e2e8f0'};color:${o.payment==='YES'?'#fff':'#000'}">হ্যাঁ - পেমেন্ট হয়েছে ✅</button>
-      <button onclick="setPayment(${realIdx},'NO')" style="background:${o.payment==='NO'?'#dc2626':'#e2e8f0'};color:${o.payment==='NO'?'#fff':'#000'}">না - বাকি আছে ❌</button>
+      <div style="flex:1"><b>পেমেন্ট:</b><br>
+      <button onclick="setPayment(${realIdx},'YES')" style="background:${o.payment==='YES'?'#16a34a':'#e2e8f0'};color:${o.payment==='YES'?'#fff':'#000'}">হ্যাঁ ✅</button>
+      <button onclick="setPayment(${realIdx},'NO')" style="background:${o.payment==='NO'?'#dc2626':'#e2e8f0'};color:${o.payment==='NO'?'#fff':'#000'}">না ❌</button>
       </div>
       <div style="flex:1"><b>প্রিন্ট:</b><br>
-      <button onclick="setPrint(${realIdx},'YES')" style="background:${o.print==='YES'?'#16a34a':'#e2e8f0'};color:${o.print==='YES'?'#fff':'#000'}">হ্যাঁ - হয়ে গেছে ✅</button>
-      <button onclick="setPrint(${realIdx},'NO')" style="background:${o.print==='NO'?'#dc2626':'#e2e8f0'};color:${o.print==='NO'?'#fff':'#000'}">না - বাকি আছে ❌</button>
+      <button onclick="setPrint(${realIdx},'YES')" style="background:${o.print==='YES'?'#16a34a':'#e2e8f0'};color:${o.print==='YES'?'#fff':'#000'}">হ্যাঁ ✅</button>
+      <button onclick="setPrint(${realIdx},'NO')" style="background:${o.print==='NO'?'#dc2626':'#e2e8f0'};color:${o.print==='NO'?'#fff':'#000'}">না ❌</button>
       </div>
     </div>
     <button onclick="deleteOrder(${realIdx})" style="background:#dc2626;color:#fff">🗑️ ডিলিট</button></div>`;
   });
   document.getElementById('adminList').innerHTML=h;
 }
-function markDone(i){ orders[i].status='Done'; orders[i].seen=true; saveOrders(); renderAdmin(); updateBadge(); }
-function markPending(i){ orders[i].status='Pending'; saveOrders(); renderAdmin(); }
+function markDone(i){ orders[i].status='Done'; orders[i].seen=true; saveOrders(); renderAdmin(); updateBadge(); sendToSheet({action:'updateStatus', id:orders[i].id, status:'Done'}); }
+function markPending(i){ orders[i].status='Pending'; saveOrders(); renderAdmin(); sendToSheet({action:'updateStatus', id:orders[i].id, status:'Pending'}); }
 function setPayment(i,val){
   orders[i].payment=val;
   saveOrders(); renderAdmin(); updateBadge();
-  alert(val==='YES' ? '✅ Payment YES hoye geche' : '❌ Payment NO kore dilam');
-  try{ let o=orders[i]; fetch(SCRIPT_URL, {method:'POST', mode:'no-cors', headers:{'Content-Type':'text/plain'}, body: JSON.stringify({action:'updatePayment', id:o.id, payment:val})}); }catch(e){}
+  alert(val==='YES' ? '✅ Payment YES - Sheet eo ekoi row te update hobe' : '❌ Payment NO');
+  sendToSheet({action:'updatePayment', id:orders[i].id, payment:val});
 }
 function setPrint(i,val){
   orders[i].print=val;
   saveOrders(); renderAdmin(); updateBadge();
-  alert(val==='YES' ? '✅ Print YES hoye geche' : '❌ Print NO kore dilam');
-  try{ let o=orders[i]; fetch(SCRIPT_URL, {method:'POST', mode:'no-cors', headers:{'Content-Type':'text/plain'}, body: JSON.stringify({action:'updatePrint', id:o.id, print:val})}); }catch(e){}
+  alert(val==='YES' ? '✅ Print YES - Sheet eo ekoi row te update hobe' : '❌ Print NO');
+  sendToSheet({action:'updatePrint', id:orders[i].id, print:val});
 }
 function deleteOrder(i){if(!confirm('ডিলিট করবো?'))return;orders.splice(i,1);saveOrders();renderAdmin(); updateBadge();}
 async function loadFromSheet(){
@@ -441,11 +441,11 @@ async function loadFromSheet(){
   try{ 
     let res = await fetch(SCRIPT_URL); let rows = await res.json(); 
     let sheetOrders=[]; 
-    for(let i=1;i<rows.length;i++){let r=rows[i]; if(!r[0]) continue; sheetOrders.push({id:r[0],tokenNo:r[1],name:r[2],mobile:String(r[3]),count:r[4],total:r[5],date:r[6],fileLink:r[7],fileName:'ড্রাইভে আছে',payment:r[8]||'PENDING_CHECK',print:'NO',downloaded:false,status:r[9]||'Pending',seen:true});} 
+    for(let i=1;i<rows.length;i++){let r=rows[i]; if(!r[0]) continue; sheetOrders.push({id:r[0],tokenNo:r[1],name:r[2],mobile:String(r[3]),count:r[4],total:r[5],date:r[6],fileLink:r[7],fileName:r[7]||'ড্রাইভে আছে',payment:r[8]||'PENDING_CHECK',print:r[10]||'NO',downloaded:false,status:r[9]||'Pending',seen:true});} 
     let merged=[...orders]; 
-    sheetOrders.forEach(so=>{let ex=merged.find(m=>m.id===so.id); if(!ex) merged.push(so); else { if(so.fileLink) ex.fileLink=so.fileLink; }}); 
+    sheetOrders.forEach(so=>{let ex=merged.find(m=>m.id===so.id); if(!ex) merged.push(so); else { ex.payment=so.payment; ex.status=so.status; ex.print=so.print; if(so.fileLink) ex.fileLink=so.fileLink; }}); 
     orders=merged; saveOrders(); renderAdmin(); updateBadge(); alert('শীট থেকে এসেছে!'); 
-  }catch(e){alert('শীট থেকে আনতে পারিনি - অ্যাপস স্ক্রিপ্ট ডিপ্লয় চেক করো');}
+  }catch(e){alert('শীট থেকে আনতে পারিনি');}
 }
 function exportExcel(){ window.open(SHEET_URL, "_blank"); }
 function markPaymentDone(){
