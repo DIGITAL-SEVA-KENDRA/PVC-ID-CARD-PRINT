@@ -405,7 +405,7 @@ async function downloadZip(i){
   let o = orders[i];
   let links = o.cloudLinks || [];
   if(links.length===0 && o.fileLink){
-    links = o.fileLink.split(',').map(u=>({name:o.id+'_file.pdf', url:u.trim()}));
+    links = o.fileLink.split(',').map((u,idx)=>({name:o.id+'_file_'+(idx+1)+'.pdf', url:u.trim()}));
   }
   if(links.length===0){ alert('এই অর্ডারের ফাইল Cloudinary-তে এখনো আসেনি, একটু পরে Refresh করে দেখো'); return; }
   if(links.length===1){ window.open(links[0].url, "_blank"); return; }
