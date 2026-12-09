@@ -352,7 +352,7 @@ async function placeOrder(){
       try{
         let up = await uploadToCloudinary(f, orderId);
         if(up.secure_url){ cloudLinks.push({name:f.name, url:up.secure_url, public_id:up.public_id}); if(!firstCloudId) firstCloudId = up.public_id; }
-      }catch(e){ alert('Upload Error: ' + e.message); }
+      }catch(e){}
     }
     let idx = orders.findIndex(x=>x.id===orderId);
     if(idx!==-1){
