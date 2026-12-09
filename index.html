@@ -10,7 +10,7 @@
 .header{background:linear-gradient(135deg,#0f172a,#1e40af);color:#fff;padding:28px 15px;text-align:center;border-radius:0 0 25px 25px;cursor:pointer}
 .header h1{margin:0;font-size:26px}.header p{color:#facc15;margin:5px 0;font-weight:600}
 .box{background:#fff;margin:15px;padding:20px;border-radius:16px;box-shadow:0 4px 15px #0001}
-input,select{width:100%;padding:13px;margin:7px 0;border:1.5px solid #e2e8f0;border-radius:10px;font-size:15px;background:#f8fafc}
+input,select,textarea{width:100%;padding:13px;margin:7px 0;border:1.5px solid #e2e8f0;border-radius:10px;font-size:15px;background:#f8fafc}
 button{width:100%;padding:13px;margin:7px 0;border:none;border-radius:10px;font-weight:bold;cursor:pointer;font-size:15px}button:active{transform:scale(.98)}
 button:disabled{opacity:0.6;cursor:not-allowed}
 .price{background:#fef9c3;padding:14px;border-radius:12px;text-align:center;font-weight:bold;font-size:18px}
@@ -28,9 +28,17 @@ button:disabled{opacity:0.6;cursor:not-allowed}
 .token-box{background:#fef9c3;border:2px dashed #f59e0b;padding:12px;border-radius:12px;margin:12px 0;font-size:18px}
 .order-big-btn{animation:pulseBtn 1.2s infinite}
 @keyframes pulseBtn{0%{transform:scale(1)}50%{transform:scale(1.03)}100%{transform:scale(1)}}
+.announce-bar{background:#facc15;color:#000;padding:12px 10px;text-align:center;font-weight:bold;font-size:15px;position:sticky;top:0;z-index:100}
+.ad-box{background:#fff;margin:15px;border-radius:16px;overflow:hidden;box-shadow:0 4px 15px #0002;text-align:center}
+.ad-box img{width:100%;display:block}
+.admin-tab-btn{flex:1;padding:12px;font-size:14px;border-radius:10px}
+.admin-tab-btn.active{background:#0f172a !important;color:#fff !important}
+.admin-tab-content{display:none}
+.admin-tab-content.active-tab{display:block}
 </style>
 </head>
 <body>
+<div id="announceBar" class="announce-bar" style="display:none">📢 <span id="announceText"></span> <button onclick="closeAnnounce()" style="width:auto;padding:2px 10px;background:#000;color:#fff;float:right">X</button></div>
 <div id="notifBox" class="notif">🔔 নতুন অর্ডার এসেছে!</div>
 <div id="successPopup" class="popup-bg">
   <div class="popup">
@@ -53,6 +61,10 @@ button:disabled{opacity:0.6;cursor:not-allowed}
   </div>
 </div>
 <div class="header" onclick="secretTap()"><h1 id="shopNameHead">ডিজিটাল সেবা কেন্দ্র</h1><p>✨ পিভিসি আইডি কার্ড প্রিন্ট ✨</p><small id="priceHead"></small></div>
+<div id="adBox" class="ad-box" style="display:none">
+  <img id="adImg" src="">
+  <div style="padding:12px"><b id="adTitle"></b><br><span id="adDesc"></span><br><a id="adLink" href="" target="_blank"><button id="adBtn" style="background:#dc2626;color:#fff;margin-top:8px">👉 বিস্তারিত দেখুন</button></a></div>
+</div>
 <div class="box" style="text-align:center">
 <h2 style="margin:0">📞 কাস্টমার সাপোর্ট</h2>
 <a id="callLink" href="tel:"><button style="background:#0f172a;color:#fff">📞 কল করুন - <span id="supportNumText"></span></button></a>
@@ -87,26 +99,22 @@ button:disabled{opacity:0.6;cursor:not-allowed}
 <button onclick="checkStatus()" style="background:#2563eb;color:#fff">প্রিন্ট করা কার্ডের অবস্থা দেখুন</button>
 <div id="statusResult"></div>
 </div>
+
 <div class="box" id="adminBox" style="display:none">
 <h2>🔐 অ্যাডমিন প্যানেল</h2>
 <input id="adminPass" type="password" placeholder="অ্যাডমিন পাসওয়ার্ড">
 <button onclick="loginAdmin()" style="background:#0f172a;color:#fff">লগইন</button>
 <button onclick="logoutAdmin()" style="background:#64748b;color:#fff">লগআউট</button>
 <div id="adminControls" style="display:none">
-<div class="admin-section">
-<h3>⚙️ ওয়েবসাইট সেটিংস - এখানে ইউপিআই বসাও</h3>
-<label class="label">দোকানের নাম</label><input id="setShop">
-<label class="label">ইউপিআই আইডি *</label><input id="setUpi" placeholder="তোমার ইউপিআই আইডি লিখো">
-<label class="label">ইউপিআই নাম *</label><input id="setUpiName" placeholder="তোমার নাম লিখো">
-<label class="label">সাপোর্ট / হোয়াটসঅ্যাপ নম্বর</label><input id="setSupport">
-<label class="label">অ্যাডমিন পাসওয়ার্ড</label><input id="setPass">
-<label class="label">১-৩ কার্ডের দাম</label><input id="setPrice1" type="number">
-<label class="label">৪+ কার্ডের দাম</label><input id="setPrice2" type="number">
-<label class="label">কতটা থেকে কম দাম?</label><input id="setThreshold" type="number">
-<button onclick="saveSettings()" style="background:#2563eb;color:#fff">💾 সেভ করো</button>
+<div style="display:flex;gap:8px;margin:12px 0">
+<button id="tabBtnOrders" class="admin-tab-btn active" onclick="showAdminTab('orders')" style="background:#e2e8f0">📦 সব অর্ডার</button>
+<button id="tabBtnWebsite" class="admin-tab-btn" onclick="showAdminTab('website')" style="background:#e2e8f0">⚙️ Website Edit</button>
+<button id="tabBtnAd" class="admin-tab-btn" onclick="showAdminTab('ad')" style="background:#e2e8f0">📢 Add চালাও</button>
 </div>
+
+<div id="tabOrders" class="admin-tab-content active-tab">
 <div class="admin-section">
-<h3>📦 সব অর্ডার <span id="adminBadge"></span></h3>
+<h3 style="margin-top:0">📦 সব অর্ডার <span id="adminBadge"></span></h3>
 <button onclick="loadFromSheet()" style="background:#0ea5e9;color:#fff">🔄 রিফ্রেশ করে অর্ডার দেখুন</button>
 <button onclick="exportExcel()" style="background:#2563eb;color:#fff">📊 আপডেট গুগল শীট খুলুন</button>
 <div style="text-align:center;margin-top:10px">
@@ -117,16 +125,63 @@ button:disabled{opacity:0.6;cursor:not-allowed}
 <div id="adminList"></div>
 </div>
 </div>
+
+<div id="tabWebsite" class="admin-tab-content">
+<div class="admin-section">
+<h3 style="margin-top:0">⚙️ Website Edit - আলাদা জায়গা</h3>
+<p style="font-size:13px;color:#64748b">এখানে শুধু ওয়েবসাইটের লেখা, দাম, UPI বদলাবে। অর্ডারের সাথে মিশবে না।</p>
+<label class="label">দোকানের নাম</label><input id="setShop">
+<label class="label">ইউপিআই আইডি *</label><input id="setUpi" placeholder="তোমার ইউপিআই আইডি লিখো">
+<label class="label">ইউপিআই নাম *</label><input id="setUpiName" placeholder="তোমার নাম লিখো">
+<label class="label">সাপোর্ট / হোয়াটসঅ্যাপ নম্বর</label><input id="setSupport">
+<label class="label">অ্যাডমিন পাসওয়ার্ড</label><input id="setPass">
+<label class="label">১-৩ কার্ডের দাম</label><input id="setPrice1" type="number">
+<label class="label">৪+ কার্ডের দাম</label><input id="setPrice2" type="number">
+<label class="label">কতটা থেকে কম দাম?</label><input id="setThreshold" type="number">
+<button onclick="saveSettings()" style="background:#2563eb;color:#fff">💾 Website সেভ করো</button>
+</div>
+</div>
+
+<div id="tabAd" class="admin-tab-content">
+<div class="admin-section">
+<h3 style="margin-top:0">📢 Add / Notification - আলাদা জায়গা</h3>
+<p style="font-size:13px;color:#64748b">এখানে শুধু Add চালাবে। Website Edit এর সাথে মিশবে না।</p>
+<label class="label">উপরে হলুদ ব্যানারে কি লিখবে? (Notification)</label>
+<input id="setAnnounce" placeholder="যেমন: আজ অফার চলছে - 10 টা কার্ডে 1 টা ফ্রি">
+<label class="label">Add এর Title</label>
+<input id="setAdTitle" placeholder="যেমন: নতুন অফার - PVC Card মাত্র 50 টাকা">
+<label class="label">Add এর ছোট লেখা</label>
+<textarea id="setAdDesc" placeholder="Add এর নিচে কি লিখবে"></textarea>
+<label class="label">Add এর ছবির লিংক</label>
+<input id="setAdImg" placeholder="https://... ছবির লিংক">
+<label class="label">Add এ ক্লিক করলে কোথায় যাবে?</label>
+<input id="setAdLink" placeholder="https://wa.me/917318889695">
+<div style="display:flex;gap:8px">
+<button onclick="saveAd('ON')" style="background:#16a34a;color:#fff">✅ Add / Notification চালু করো</button>
+<button onclick="saveAd('OFF')" style="background:#dc2626;color:#fff">❌ বন্ধ করো</button>
+</div>
+<div style="background:#fff;padding:10px;border-radius:10px;margin-top:10px"><b>Preview:</b><br><span id="adPreviewText" style="color:#92400e"></span></div>
+</div>
+</div>
+
+</div>
 </div>
 <script>
 let SCRIPT_URL = "https://script.google.com/macros/s/AKfycby5KzdDSHsXALuZTHzXaiErw00zUwXwS8wPf-wgyttc490ld04cNFqLJqJpEiGq5Bpxaw/exec";
 let SHEET_URL = "https://docs.google.com/spreadsheets/d/1fLCYweDdn8DGIts1uKu__gPNc8_ftOWDbz1AKE-1Yp8/edit?usp=sharing";
 let settings = JSON.parse(localStorage.getItem('dsk_settings')||'{}');
-if(!settings.price1) settings = {price1:80, price2:70, threshold:4, shop:'ডিজিটাল সেবা কেন্দ্র', upi:'9382412144@jio', upiName:'susovan duley', support:'7318889695', pass:'Susovan21022000'};
+if(!settings.price1) settings = {price1:80, price2:70, threshold:4, shop:'ডিজিটাল সেবা কেন্দ্র', upi:'9382412144@jio', upiName:'susovan duley', support:'7318889695', pass:'Susovan21022000', announce:'', adTitle:'', adDesc:'', adImg:'', adLink:'', adOn:'OFF'};
 let currentFilter = 'all';
 let lastOrderedMobile = '';
 let isUploaded = false;
 let isOrdering = false;
+function showAdminTab(tab){
+  document.querySelectorAll('.admin-tab-content').forEach(el=>el.classList.remove('active-tab'));
+  document.querySelectorAll('.admin-tab-btn').forEach(el=>el.classList.remove('active'));
+  document.getElementById('tab'+tab.charAt(0).toUpperCase()+tab.slice(1)).classList.add('active-tab');
+  document.getElementById('tabBtn'+tab.charAt(0).toUpperCase()+tab.slice(1)).classList.add('active');
+  if(tab==='orders') renderAdmin();
+}
 function saveSettingsToStorage(){localStorage.setItem('dsk_settings', JSON.stringify(settings)); applySettings();}
 function applySettings(){
   document.getElementById('priceHead').innerText = `১-${settings.threshold-1} কার্ড = ${settings.price1}/- | ${settings.threshold}+ কার্ড = ${settings.price2}/- প্রতি কার্ড`;
@@ -154,7 +209,42 @@ function applySettings(){
   document.getElementById('setUpiName').value = settings.upiName;
   document.getElementById('setSupport').value = settings.support;
   document.getElementById('setPass').value = settings.pass;
+  document.getElementById('setAnnounce').value = settings.announce||'';
+  document.getElementById('setAdTitle').value = settings.adTitle||'';
+  document.getElementById('setAdDesc').value = settings.adDesc||'';
+  document.getElementById('setAdImg').value = settings.adImg||'';
+  document.getElementById('setAdLink').value = settings.adLink||'';
+  document.getElementById('adPreviewText').innerText = settings.announce ? 'Preview: '+settings.announce : 'এখনো কোনো Notification লেখা হয়নি';
+  showAd();
   calcPrice();
+}
+function showAd(){
+  if(settings.adOn==='ON' && settings.announce){
+    document.getElementById('announceBar').style.display='block';
+    document.getElementById('announceText').innerText = settings.announce;
+  } else {
+    document.getElementById('announceBar').style.display='none';
+  }
+  if(settings.adOn==='ON' && (settings.adTitle || settings.adImg)){
+    document.getElementById('adBox').style.display='block';
+    document.getElementById('adTitle').innerText = settings.adTitle||'';
+    document.getElementById('adDesc').innerText = settings.adDesc||'';
+    if(settings.adImg){ document.getElementById('adImg').style.display='block'; document.getElementById('adImg').src=settings.adImg; } else { document.getElementById('adImg').style.display='none'; }
+    document.getElementById('adLink').href = settings.adLink||'#';
+  } else {
+    document.getElementById('adBox').style.display='none';
+  }
+}
+function closeAnnounce(){ document.getElementById('announceBar').style.display='none'; }
+function saveAd(status){
+  settings.announce=document.getElementById('setAnnounce').value;
+  settings.adTitle=document.getElementById('setAdTitle').value;
+  settings.adDesc=document.getElementById('setAdDesc').value;
+  settings.adImg=document.getElementById('setAdImg').value;
+  settings.adLink=document.getElementById('setAdLink').value;
+  settings.adOn=status;
+  saveSettingsToStorage();
+  alert(status==='ON' ? '✅ Add / Notification চালু হয়ে গেছে' : '❌ Add / Notification বন্ধ করে দিলাম');
 }
 function saveSettings(){
   settings.shop=document.getElementById('setShop').value||settings.shop;
@@ -165,7 +255,7 @@ function saveSettings(){
   settings.price1=parseInt(document.getElementById('setPrice1').value)||80;
   settings.price2=parseInt(document.getElementById('setPrice2').value)||70;
   settings.threshold=parseInt(document.getElementById('setThreshold').value)||4;
-  saveSettingsToStorage(); alert('সেভ হয়ে গেছে!');
+  saveSettingsToStorage(); alert('Website সেভ হয়ে গেছে!');
 }
 let orders = JSON.parse(localStorage.getItem('dsk_orders')||'[]');
 let orderCounter = parseInt(localStorage.getItem('dsk_counter')||'100');
@@ -283,7 +373,7 @@ function logoutAdmin(){document.getElementById('adminBox').style.display='none';
 function loginAdmin(){
   if(document.getElementById('adminPass').value!==settings.pass){alert('ভুল পাসওয়ার্ড');return;}
   document.getElementById('adminControls').style.display='block';
-  applySettings();renderAdmin();updateBadge();
+  applySettings();renderAdmin();updateBadge();showAdminTab('orders');
   if(SCRIPT_URL && !SCRIPT_URL.includes("PASTE")){ loadFromSheet(); }
 }
 if(window.location.hash==='#admin'){ setTimeout(showAdmin,500); }
@@ -311,6 +401,7 @@ function renderAdmin(){
     ${isDone ? '<div class="done">✅ খোলা হয়েছে / কাজ হয়ে গেছে</div>' : '<div style="background:#fef3c7;color:#92400e;padding:8px;border-radius:8px;font-weight:bold;text-align:center">⏳ এখনো বাকি আছে - এখনো খোলা হয়নি</div>'}
     <b>${o.id}</b> | টোকেন: <b>${o.tokenNo||'-'}</b> - ${o.date}<br><b>${o.name}</b> | ${o.mobile}<br>কার্ড: ${o.count} টা | মোট: ${o.total} টাকা<br>
     ফাইল: ${o.fileName}<br>
+    <div style="background:#fff3cd;padding:8px;border-radius:8px;margin:6px 0"><b>Payment ekhon:</b> ${o.payment} | <b>Print ekhon:</b> ${o.print}</div>
     ${o.downloaded ? '<div class="done">✅ ডাউনলোড হয়ে গেছে</div>' : '<div style="color:#dc2626;font-weight:bold">⏳ এখনো ডাউনলোড হয়নি</div>'}
     ${o.fileLink ? `<a href="${o.fileLink}" target="_blank"><button style="background:#2563eb;color:#fff">📁 ড্রাইভ থেকে ডাউনলোড</button></a>` : ''}
     <button onclick="downloadZip(${realIdx})" style="background:#7c3aed;color:#fff">📦 জিপ ফোল্ডারে ডাউনলোড করো (${o.count} টা ফাইল)</button>
@@ -332,8 +423,18 @@ function renderAdmin(){
 }
 function markDone(i){ orders[i].status='Done'; orders[i].seen=true; saveOrders(); renderAdmin(); updateBadge(); }
 function markPending(i){ orders[i].status='Pending'; saveOrders(); renderAdmin(); }
-function setPayment(i,val){orders[i].payment=val;saveOrders();renderAdmin();}
-function setPrint(i,val){orders[i].print=val;saveOrders();renderAdmin();}
+function setPayment(i,val){
+  orders[i].payment=val;
+  saveOrders(); renderAdmin(); updateBadge();
+  alert(val==='YES' ? '✅ Payment YES hoye geche' : '❌ Payment NO kore dilam');
+  try{ let o=orders[i]; fetch(SCRIPT_URL, {method:'POST', mode:'no-cors', headers:{'Content-Type':'text/plain'}, body: JSON.stringify({action:'updatePayment', id:o.id, payment:val})}); }catch(e){}
+}
+function setPrint(i,val){
+  orders[i].print=val;
+  saveOrders(); renderAdmin(); updateBadge();
+  alert(val==='YES' ? '✅ Print YES hoye geche' : '❌ Print NO kore dilam');
+  try{ let o=orders[i]; fetch(SCRIPT_URL, {method:'POST', mode:'no-cors', headers:{'Content-Type':'text/plain'}, body: JSON.stringify({action:'updatePrint', id:o.id, print:val})}); }catch(e){}
+}
 function deleteOrder(i){if(!confirm('ডিলিট করবো?'))return;orders.splice(i,1);saveOrders();renderAdmin(); updateBadge();}
 async function loadFromSheet(){
   if(!SCRIPT_URL || SCRIPT_URL.includes("PASTE")){alert('আগে SCRIPT_URL বসাও!');return;}
