@@ -190,14 +190,7 @@ function showAdminTab(tab){
   document.getElementById('tabBtn'+tab.charAt(0).toUpperCase()+tab.slice(1)).classList.add('active');
   if(tab==='orders') renderAdmin();
 }
-function saveSettingsToStorage(){
-  localStorage.setItem('dsk_settings', JSON.stringify(settings));
-  applySettings();
-  // Live Save - Admin ja korbe sobar phone e jabe
-  try{
-    fetch(SCRIPT_URL, {method:'POST', mode:'no-cors', headers:{'Content-Type':'text/plain'}, body: JSON.stringify({action:'saveSettings', settings: settings})});
-  }catch(e){}
-}
+function saveSettingsToStorage(){localStorage.setItem('dsk_settings', JSON.stringify(settings)); applySettings();}
 function applySettings(){
   document.getElementById('priceHead').innerText = `১-${settings.threshold-1} কার্ড = ${settings.price1}/- | ${settings.threshold}+ কার্ড = ${settings.price2}/- প্রতি কার্ড`;
   document.getElementById('shopNameHead').innerText = settings.shop;
@@ -399,21 +392,6 @@ function logoutAdmin(){document.getElementById('adminBox').style.display='none';
 function loginAdmin(){
   if(document.getElementById('adminPass').value!==settings.pass){alert('ভুল পাসওয়ার্ড');return;}
   document.getElementById('adminControls').style.display='block';
-  // LIVE LOAD - 5 sec por por Admin er update anbe, UPI urbe na
-async function loadLiveSettings(){
-  try{
-    let r = await fetch(SCRIPT_URL + '?type=settings&t=' + Date.now());
-    let d = await r.json();
-    if(d && d.upi){
-      // Khali diye overwrite hobe na, sudhu valo data asle bosbe
-      settings = Object.assign(settings, d);
-      localStorage.setItem('dsk_settings', JSON.stringify(settings));
-      applySettings();
-    }
-  }catch(e){}
-}
-setInterval(loadLiveSettings, 5000);
-loadLiveSettings();
   applySettings();renderAdmin();updateBadge();showAdminTab('orders');
   loadFromSheet(true);
   if(syncTimer) clearInterval(syncTimer);
@@ -537,7 +515,6 @@ function markPaymentDone(){
   document.getElementById('payDoneBtn').style.background = '#16a34a';
 }
 applySettings();updateBadge();
-
 </script>
 </body>
 </html>
