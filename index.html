@@ -171,7 +171,7 @@ button:disabled{opacity:0.6;cursor:not-allowed}
 let CLOUD_NAME = "cci1kjjq";
 let UPLOAD_PRESET = "pvc_preset";
 let SCRIPT_URL = "https://script.google.com/macros/s/AKfycby5KzdDSHsXALuZTHzXaiErw00zUwXwS8wPf-wgyttc490ld04cNFqLJqJpEiGq5Bpxaw/exec";
-let SHEET_URL = "https://docs.google.com/spreadsheets/d/1fLCYweDdn8DGIts1uKu__gPNc8_ftOWDbz1AKE-1Yp8/edit?pli=1&gid=0#gid=0";
+let SHEET_URL = "https://docs.google.com/spreadsheets/d/1fLCYweDdn8DGIts1uKu__gPNc8_ftOWDbz1AKE-1Yp8/edit?gid=0#gid=0";
 let settings = JSON.parse(localStorage.getItem('dsk_settings')||'{}');
 if(!settings.price1) settings = {price1:80, price2:70, threshold:4, shop:'ডিজিটাল সেবা কেন্দ্র', upi:'9382412144@jio', upiName:'SUSOVAN DULEY', support:'7318889695', pass:'Susovan21022000', announce:'', adTitle:'', adDesc:'', adImg:'', adLink:'', adOn:'OFF'};
 let currentFilter = 'all';
@@ -190,7 +190,14 @@ function showAdminTab(tab){
   document.getElementById('tabBtn'+tab.charAt(0).toUpperCase()+tab.slice(1)).classList.add('active');
   if(tab==='orders') renderAdmin();
 }
-function saveSettingsToStorage(){localStorage.setItem('dsk_settings', JSON.stringify(settings)); applySettings();}
+function saveSettingsToStorage(){
+  localStorage.setItem('dsk_settings', JSON.stringify(settings));
+  applySettings();
+  // Admin ja save korbe, seta Cloud e jabe - Live er jonno
+  try{
+    fetch(SCRIPT_URL, {method:'POST', mode:'no-cors', headers:{'Content-Type':'text/plain'}, body: JSON.stringify({action:'saveSettings', settings: settings})});
+  }catch(e){}
+}
 function applySettings(){
   document.getElementById('priceHead').innerText = `১-${settings.threshold-1} কার্ড = ${settings.price1}/- | ${settings.threshold}+ কার্ড = ${settings.price2}/- প্রতি কার্ড`;
   document.getElementById('shopNameHead').innerText = settings.shop;
@@ -297,7 +304,6 @@ async function uploadToCloudinary(file, orderId){
   fd.append('file', file);
   fd.append('upload_preset', UPLOAD_PRESET);
   fd.append('folder', 'pvc_orders');
-  
   fd.append('public_id', orderId + "_" + Date.now() + "_" + file.name.replace(/[^a-zA-Z0-9]/g,'_'));
   let res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUD_NAME}/raw/upload`, {method:'POST', body: fd});
   let j = await res.json();
@@ -514,6 +520,22 @@ function markPaymentDone(){
   document.getElementById('payDoneBtn').innerText = '✅ ঠিক আছে, এবার নিচে অর্ডার করো';
   document.getElementById('payDoneBtn').style.background = '#16a34a';
 }
+
+// LIVE UPDATE - Admin er change 5 sec e sobar phone e asbe
+async function loadLiveSettings(){
+  try{
+    let r = await fetch(SCRIPT_URL + '?type=settings&t=' + Date.now());
+    let d = await r.json();
+    // UPI khali thakle overwrite hobe na, etai safe
+    if(d && d.upi){
+      settings = Object.assign(settings, d);
+      localStorage.setItem('dsk_settings', JSON.stringify(settings));
+      applySettings();
+    }
+  }catch(e){}
+}
+setInterval(loadLiveSettings, 5000);
+loadLiveSettings();  
 applySettings();updateBadge();
 </script>
 </body>
