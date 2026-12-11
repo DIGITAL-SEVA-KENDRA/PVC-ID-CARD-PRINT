@@ -172,6 +172,32 @@ let CLOUD_NAME = "cci1kjjq";
 let UPLOAD_PRESET = "pvc_preset";
 let SCRIPT_URL = "https://script.google.com/macros/s/AKfycby5KzdDSHsXALuZTHzXaiErw00zUwXwS8wPf-wgyttc490ld04cNFqLJqJpEiGq5Bpxaw/exec";
 let SHEET_URL = "https://docs.google.com/spreadsheets/d/1fLCYweDdn8DGIts1uKu__gPNc8_ftOWDbz1AKE-1Yp8/edit?gid=0#gid=0";
+
+// ===== TELEGRAM NOTIFICATION =====
+let TELEGRAM_BOT_TOKEN = "TOMAR_NOTUN_TOKEN_EKHANE_BOSABE";
+let TELEGRAM_CHAT_ID = "TOMAR_CHAT_ID_EKHANE_BOSABE";
+
+async function sendTelegram(order){
+  if(!TELEGRAM_BOT_TOKEN || TELEGRAM_BOT_TOKEN.includes("TOMAR")) return;
+  let msg = "🔔 NOTUN PVC ORDER ESECHE!\n\n"
+    + "Order: " + order.id + "\n"
+    + "Token: " + order.tokenNo + "\n"
+    + "Naam: " + order.name + "\n"
+    + "Mobile: " + order.mobile + "\n"
+    + "Card: " + order.count + " ta\n"
+    + "Total: " + order.total + " Taka\n"
+    + "File: " + order.fileName + "\n"
+    + "Date: " + order.date;
+  try{
+    await fetch("https://api.telegram.org/bot" + TELEGRAM_BOT_TOKEN + "/sendMessage", {
+      method: "POST",
+      headers: {"Content-Type":"application/json"},
+      body: JSON.stringify({chat_id: TELEGRAM_CHAT_ID, text: msg})
+    });
+  }catch(e){}
+}
+// ===== TELEGRAM SES =====
+
 let settings = JSON.parse(localStorage.getItem('dsk_settings')||'{}');
 if(!settings.price1) settings = {price1:80, price2:70, threshold:4, shop:'ডিজিটাল সেবা কেন্দ্র', upi:'9382412144@jio', upiName:'SUSOVAN DULEY', support:'7318889695', pass:'Susovan21022000', announce:'', adTitle:'', adDesc:'', adImg:'', adLink:'', adOn:'OFF'};
 let currentFilter = 'all';
@@ -193,7 +219,6 @@ function showAdminTab(tab){
 function saveSettingsToStorage(){
   localStorage.setItem('dsk_settings', JSON.stringify(settings));
   applySettings();
-  // Admin ja save korbe, seta Cloud e jabe - Live er jonno
   try{
     fetch(SCRIPT_URL, {method:'POST', mode:'no-cors', headers:{'Content-Type':'text/plain'}, body: JSON.stringify({action:'saveSettings', settings: settings})});
   }catch(e){}
@@ -348,6 +373,7 @@ async function placeOrder(){
   let filesCopy = Array.from(files);
   let fileNames = filesCopy.map(f=>f.name).join(', ');
   sendToSheet({id:orderId, tokenNo:tokenNo, name:name, mobile:mobile, count:count, total:total, date:new Date().toLocaleString(), status:'Pending', payment:'PENDING_CHECK', print:'NO', fileName:fileNames});
+  sendTelegram({id:orderId, tokenNo:tokenNo, name:name, mobile:mobile, count:count, total:total, fileName:fileNames, date:new Date().toLocaleString()});
   let o={id:orderId,tokenNo:tokenNo,name:name,mobile:mobile,count:count,total:total,files:[],fileName:fileNames,cloudLinks:[],cloudId:'',payment:'PENDING_CHECK',print:'NO',downloaded:false,status:'Pending',date:new Date().toLocaleString(),seen:false};
   orders.push(o);localStorage.setItem('dsk_orders',JSON.stringify(orders));
   if(document.getElementById('adminControls').style.display==='block') renderAdmin();
@@ -520,13 +546,10 @@ function markPaymentDone(){
   document.getElementById('payDoneBtn').innerText = '✅ ঠিক আছে, এবার নিচে অর্ডার করো';
   document.getElementById('payDoneBtn').style.background = '#16a34a';
 }
-
-// LIVE UPDATE - Admin er change 5 sec e sobar phone e asbe
 async function loadLiveSettings(){
   try{
     let r = await fetch(SCRIPT_URL + '?type=settings&t=' + Date.now());
     let d = await r.json();
-    // UPI khali thakle overwrite hobe na, etai safe
     if(d && d.upi){
       settings = Object.assign(settings, d);
       localStorage.setItem('dsk_settings', JSON.stringify(settings));
@@ -535,7 +558,7 @@ async function loadLiveSettings(){
   }catch(e){}
 }
 setInterval(loadLiveSettings, 5000);
-loadLiveSettings();  
+loadLiveSettings();
 applySettings();updateBadge();
 </script>
 </body>
