@@ -39,7 +39,7 @@ button:disabled{opacity:0.6;cursor:not-allowed}
 </style>
 </head>
 <body>
-  <button onclick="showAdmin()" style="background:#111827;color:white;padding:6px 12px;border-radius:8px;margin:8px">Admin Login</button>
+<button onclick="showAdmin()" style="background:#111827;color:white;padding:6px 12px;border-radius:8px;margin:8px">Admin Login</button>
 <div id="announceBar" class="announce-bar" style="display:none">📢 <span id="announceText"></span> <button onclick="closeAnnounce()" style="width:auto;padding:2px 10px;background:#000;color:#fff;float:right">X</button></div>
 <div id="notifBox" class="notif">🔔 নতুন অর্ডার এসেছে!</div>
 <div id="successPopup" class="popup-bg">
@@ -155,28 +155,66 @@ async function uploadToCloudinary(file, orderId){
   let res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUD_NAME}/raw/upload`, {method:'POST', body: fd}); let j = await res.json(); return j;
 }
 async function placeOrder(){
-  if(isOrdering){ alert('Order hocche, ektu wait koro...'); return; } isOrdering = true;
-  document.getElementById('mainOrderBtn').disabled = true; document.getElementById('mainOrderBtn').innerText = '⏳ Order hocche, wait koro...';
-  let name=document.getElementById('cname').value.trim(); let mobile=document.getElementById('cmobile').value.trim(); let count=parseInt(document.getElementById('ccount').value); let files=document.getElementById('cpdf').files;
+  if(isOrdering){ alert('Order hocche, ektu wait koro...'); return; }
+  isOrdering = true;
+  document.getElementById('mainOrderBtn').disabled = true;
+  document.getElementById('mainOrderBtn').innerText = '⏳ Order hocche, wait koro...';
+  let name=document.getElementById('cname').value.trim();
+  let mobile=document.getElementById('cmobile').value.trim();
+  let count=parseInt(document.getElementById('ccount').value);
+  let files=document.getElementById('cpdf').files;
   if(!name||!mobile||!count||files.length===0){ alert('নাম, মোবাইল আর পিডিএফ দিন'); isOrdering = false; document.getElementById('mainOrderBtn').disabled = false; document.getElementById('mainOrderBtn').innerText = '✅ এইখানে চাপ দিয়ে অর্ডার কনফার্ম করো'; return; }
   if(!isUploaded){ alert('ফাইল আপলোড হচ্ছে, 100% হওয়া পর্যন্ত অপেক্ষা করো'); isOrdering = false; document.getElementById('mainOrderBtn').disabled = false; return; }
-  let total=calcPrice(); orderCounter++; localStorage.setItem('dsk_counter',orderCounter);
-  let samePhoneCount = orders.filter(x => x.mobile === mobile).length; let tokenNo = "T-" + mobile.slice(-4) + "-" + (samePhoneCount + 1); let orderId = 'PVC-'+orderCounter; lastOrderedMobile=mobile;
-  document.getElementById('popOrderId').innerText=orderId; document.getElementById('popToken').innerText=tokenNo; document.getElementById('popName').innerText=name; document.getElementById('popTotal').innerText=total; document.getElementById('popPayment').innerText='⏳ পেমেন্ট Admin Check Korbe'; document.getElementById('popStatus').innerText='⏳ প্রিন্টিং-এ আছে'; document.getElementById('successPopup').style.display='flex';
+  let total=calcPrice();
+  orderCounter++; localStorage.setItem('dsk_counter',orderCounter);
+  let samePhoneCount = orders.filter(x => x.mobile === mobile).length;
+  let tokenNo = "T-" + mobile.slice(-4) + "-" + (samePhoneCount + 1);
+  let orderId = 'PVC-'+orderCounter;
+  lastOrderedMobile=mobile;
+  document.getElementById('popOrderId').innerText=orderId;
+  document.getElementById('popToken').innerText=tokenNo;
+  document.getElementById('popName').innerText=name;
+  document.getElementById('popTotal').innerText=total;
+  document.getElementById('popPayment').innerText='⏳ পেমেন্ট Admin Check Korbe';
+  document.getElementById('popStatus').innerText='⏳ প্রিন্টিং-এ আছে';
+  document.getElementById('successPopup').style.display='flex';
   document.getElementById('orderResult').innerHTML=`<div style="background:#dcfce7;padding:12px;border-radius:8px"><b>অর্ডার সফল!</b><br>অর্ডার: <b>${orderId}</b> | টোকেন: <b>${tokenNo}</b><br>মোট: ${total} টাকা | ফাইল Cloudinary-তে যাচ্ছে...</div>`;
-  let filesCopy = Array.from(files); let fileNames = filesCopy.map(f=>f.name).join(', ');
+  let filesCopy = Array.from(files);
+  let fileNames = filesCopy.map(f=>f.name).join(', ');
   sendToSheet({id:orderId, tokenNo:tokenNo, name:name, mobile:mobile, count:count, total:total, date:new Date().toLocaleString(), status:'Pending', payment:'PENDING_CHECK', print:'NO', fileName:fileNames});
   sendTelegram({id:orderId, tokenNo:tokenNo, name:name, mobile:mobile, count:count, total:total, fileName:fileNames, date:new Date().toLocaleString()});
   let o={id:orderId,tokenNo:tokenNo,name:name,mobile:mobile,count:count,total:total,files:[],fileName:fileNames,cloudLinks:[],cloudId:'',payment:'PENDING_CHECK',print:'NO',downloaded:false,status:'Pending',date:new Date().toLocaleString(),seen:false};
-  orders.push(o);localStorage.setItem('dsk_orders',JSON.stringify(orders));
-  if(document.getElementById('adminControls').style.display==='block') renderAdmin(); updateBadge();
-  setTimeout(async ()=>{
-    let cloudLinks=[]; let firstCloudId='';
-    for(let f of filesCopy){ try{ let up = await uploadToCloudinary(f, orderId); if(up.secure_url){ cloudLinks.push({name:f.name, url:up.secure_url, public_id:up.public_id}); if(!firstCloudId) firstCloudId = up.public_id; } }catch(e){} }
-    let idx = orders.findIndex(x=>x.id===orderId);
-    if(idx!==-1){ orders[idx].cloudLinks = cloudLinks; orders[idx].cloudId = firstCloudId; orders[idx].fileLink = cloudLinks.map(c=>c.url).join(', '); saveOrders(); sendToSheet({action:'updateCloud', id:orderId, tokenNo:tokenNo, name:name, mobile:mobile, count:count, total:total, date:orders[idx].date, status:'Pending', payment:'PENDING_CHECK', print:'NO', fileName:fileNames, fileLink:orders[idx].fileLink, cloudId:firstCloudId});
-  setTimeout(()=>{ isOrdering = false; document.getElementById('cname').value=''; document.getElementById('cmobile').value=''; document.getElementById('cpdf').value=''; document.getElementById('ccount').value=''; document.getElementById('pdfCountShow').innerText='কোনো ফাইল আপলোড হয়নি'; document.getElementById('pdfCountShow').style.color='#dc2626'; document.getElementById('fileListShow').innerHTML=''; document.getElementById('uploadProgress').style.display='none'; document.getElementById('payDoneBtn').disabled=true; document.getElementById('payDoneBtn').innerText='👉 আগে ফাইল আপলোড করো, তারপর পেমেন্ট কনফার্ম করো'; document.getElementById('payDoneBtn').style.background='#94a3b8'; document.getElementById('mainOrderBtn').disabled=true; document.getElementById('mainOrderBtn').innerText='✅ আগে ফাইল আপলোড করো'; document.getElementById('mainOrderBtn').style.background='#94a3b8'; isUploaded=false; }, 1000);
-});
+  orders.push(o); localStorage.setItem('dsk_orders',JSON.stringify(orders));
+  if(document.getElementById('adminControls').style.display==='block') renderAdmin();
+  updateBadge();
+  let cloudLinks=[]; let firstCloudId='';
+  for(let f of filesCopy){
+    try{ let up = await uploadToCloudinary(f, orderId); if(up.secure_url){ cloudLinks.push({name:f.name, url:up.secure_url, public_id:up.public_id}); if(!firstCloudId) firstCloudId = up.public_id; } }catch(e){}
+  }
+  let idx = orders.findIndex(x=>x.id===orderId);
+  if(idx!==-1){
+    orders[idx].cloudLinks = cloudLinks;
+    orders[idx].cloudId = firstCloudId;
+    orders[idx].fileLink = cloudLinks.map(c=>c.url).join(', ');
+    saveOrders();
+    sendToSheet({action:'updateCloud', id:orderId, tokenNo:tokenNo, name:name, mobile:mobile, count:count, total:total, date:orders[idx].date, status:'Pending', payment:'PENDING_CHECK', print:'NO', fileName:fileNames, fileLink:orders[idx].fileLink, cloudId:firstCloudId});
+  }
+  isOrdering = false;
+  document.getElementById('cname').value='';
+  document.getElementById('cmobile').value='';
+  document.getElementById('cpdf').value='';
+  document.getElementById('ccount').value='';
+  document.getElementById('pdfCountShow').innerText='কোনো ফাইল আপলোড হয়নি';
+  document.getElementById('pdfCountShow').style.color='#dc2626';
+  document.getElementById('fileListShow').innerHTML='';
+  document.getElementById('uploadProgress').style.display='none';
+  document.getElementById('payDoneBtn').disabled=true;
+  document.getElementById('payDoneBtn').innerText='👉 আগে ফাইল আপলোড করো, তারপর পেমেন্ট কনফার্ম করো';
+  document.getElementById('payDoneBtn').style.background='#94a3b8';
+  document.getElementById('mainOrderBtn').disabled=true;
+  document.getElementById('mainOrderBtn').innerText='✅ আগে ফাইল আপলোড করো';
+  document.getElementById('mainOrderBtn').style.background='#94a3b8';
+  isUploaded=false;
 }
 function checkStatus(){let m=document.getElementById('checkMobile').value.trim();let found=orders.filter(o=>o.mobile===m);if(found.length===0){document.getElementById('statusResult').innerHTML='<p style="color:red">এই নম্বরে অর্ডার পাইনি।</p>';return;}let h='';found.forEach(o=>{h+=`<div class="order-card" style="border:2px solid #2563eb"><b>অর্ডার: ${o.id}</b><br><b style="font-size:20px;color:#dc2626">টোকেন: ${o.tokenNo}</b><br>নাম: ${o.name}<br>পেমেন্ট: <b>${o.payment==='YES'?'✅ পেমেন্ট হয়ে গেছে':o.payment==='PENDING_CHECK'?'⏳ পেমেন্ট Admin Check Korche':'❌ বাকি আছে'}</b><br>প্রিন্ট: <b>${o.print==='YES'?'✅ প্রিন্ট হয়ে গেছে':'⏳ বাকি আছে'}</b><br>স্ট্যাটাস: <b>${o.status==='Done'?'✅ কাজ শেষ - নিয়ে যেতে পারো':'⏳ কাজ চলছে'}</b><br><small>${o.date}</small></div>`;});document.getElementById('statusResult').innerHTML=h;}
 let tapCount=0, tapTimer=null;
