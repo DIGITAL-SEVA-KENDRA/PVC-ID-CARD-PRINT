@@ -4,7 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ডিজিটাল সেবা কেন্দ্র</title>
-  <button onclick="showAdmin()" style="background:#111827;color:white;padding:6px 12px;border-radius:8px;margin:8px">Admin Login</button>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <style>
 *{box-sizing:border-box;font-family:'Segoe UI',Arial,sans-serif}body{margin:0;background:#eef2f7;color:#1e293b}
@@ -40,6 +39,7 @@ button:disabled{opacity:0.6;cursor:not-allowed}
 </style>
 </head>
 <body>
+  <button onclick="showAdmin()" style="background:#111827;color:white;padding:6px 12px;border-radius:8px;margin:8px">Admin Login</button>
 <div id="announceBar" class="announce-bar" style="display:none">📢 <span id="announceText"></span> <button onclick="closeAnnounce()" style="width:auto;padding:2px 10px;background:#000;color:#fff;float:right">X</button></div>
 <div id="notifBox" class="notif">🔔 নতুন অর্ডার এসেছে!</div>
 <div id="successPopup" class="popup-bg">
@@ -176,7 +176,7 @@ async function placeOrder(){
     let idx = orders.findIndex(x=>x.id===orderId);
     if(idx!==-1){ orders[idx].cloudLinks = cloudLinks; orders[idx].cloudId = firstCloudId; orders[idx].fileLink = cloudLinks.map(c=>c.url).join(', '); saveOrders(); sendToSheet({action:'updateCloud', id:orderId, tokenNo:tokenNo, name:name, mobile:mobile, count:count, total:total, date:orders[idx].date, status:'Pending', payment:'PENDING_CHECK', print:'NO', fileName:fileNames, fileLink:orders[idx].fileLink, cloudId:firstCloudId});
   setTimeout(()=>{ isOrdering = false; document.getElementById('cname').value=''; document.getElementById('cmobile').value=''; document.getElementById('cpdf').value=''; document.getElementById('ccount').value=''; document.getElementById('pdfCountShow').innerText='কোনো ফাইল আপলোড হয়নি'; document.getElementById('pdfCountShow').style.color='#dc2626'; document.getElementById('fileListShow').innerHTML=''; document.getElementById('uploadProgress').style.display='none'; document.getElementById('payDoneBtn').disabled=true; document.getElementById('payDoneBtn').innerText='👉 আগে ফাইল আপলোড করো, তারপর পেমেন্ট কনফার্ম করো'; document.getElementById('payDoneBtn').style.background='#94a3b8'; document.getElementById('mainOrderBtn').disabled=true; document.getElementById('mainOrderBtn').innerText='✅ আগে ফাইল আপলোড করো'; document.getElementById('mainOrderBtn').style.background='#94a3b8'; isUploaded=false; }, 1000);
-}
+});
 function checkStatus(){let m=document.getElementById('checkMobile').value.trim();let found=orders.filter(o=>o.mobile===m);if(found.length===0){document.getElementById('statusResult').innerHTML='<p style="color:red">এই নম্বরে অর্ডার পাইনি।</p>';return;}let h='';found.forEach(o=>{h+=`<div class="order-card" style="border:2px solid #2563eb"><b>অর্ডার: ${o.id}</b><br><b style="font-size:20px;color:#dc2626">টোকেন: ${o.tokenNo}</b><br>নাম: ${o.name}<br>পেমেন্ট: <b>${o.payment==='YES'?'✅ পেমেন্ট হয়ে গেছে':o.payment==='PENDING_CHECK'?'⏳ পেমেন্ট Admin Check Korche':'❌ বাকি আছে'}</b><br>প্রিন্ট: <b>${o.print==='YES'?'✅ প্রিন্ট হয়ে গেছে':'⏳ বাকি আছে'}</b><br>স্ট্যাটাস: <b>${o.status==='Done'?'✅ কাজ শেষ - নিয়ে যেতে পারো':'⏳ কাজ চলছে'}</b><br><small>${o.date}</small></div>`;});document.getElementById('statusResult').innerHTML=h;}
 let tapCount=0, tapTimer=null;
 function secretTap(){ tapCount++; clearTimeout(tapTimer); tapTimer=setTimeout(()=>{tapCount=0;},1500); if(tapCount>=5){ tapCount=0; showAdmin(); } }
