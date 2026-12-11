@@ -198,6 +198,7 @@ async function placeOrder(){
     orders[idx].fileLink = cloudLinks.map(c=>c.url).join(', ');
     saveOrders();
     sendToSheet({action:'updateCloud', id:orderId, tokenNo:tokenNo, name:name, mobile:mobile, count:count, total:total, date:orders[idx].date, status:'Pending', payment:'PENDING_CHECK', print:'NO', fileName:fileNames, fileLink:orders[idx].fileLink, cloudId:firstCloudId});
+        document.getElementById('orderResult').innerHTML = `<div style="background:#dcfce7;padding:12px;border-radius:8px;border:2px solid #16a34a"><b>✅ ${cloudLinks.length} টা ফাইল Cloudinary-তে আপলোড হয়ে গেছে!</b><br>অর্ডার: <b>${orderId}</b></div>`;
   }
   isOrdering = false;
   document.getElementById('cname').value='';
