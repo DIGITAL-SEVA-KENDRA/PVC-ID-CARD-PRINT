@@ -75,7 +75,7 @@ button:disabled{opacity:0.6;cursor:not-allowed}
 <div id="fileListShow" style="font-size:13px;color:#334155"></div>
 <input id="ccount" type="number" placeholder="কতগুলো পিডিএফ দিয়েছো" readonly>
 <div class="price" id="priceShow">দাম: ০ টাকা পেমেন্ট করুন</div>
-<div class="qr"><b>ধাপ ১: পেমেন্ট করুন - ভিম ইউপিআই</b><br>ইউপিআই আইডি: <b id="upiText">ইউপিআই বসানো হয়নি</b><br>নাম: <b id="upiNameText">-</b><br><br><img id="qrImg" src="" width="180" style="display:none"><div id="qrMsg" style="color:red;font-weight:bold">অ্যাডমিন এখনো ইউপিআই বসায়নি</div><br><a id="upiLink" href=""><button id="payBtn" style="background:#facc15;color:#000;font-size:19px;border:3px solid #000;box-shadow:0 0 15px #facc15">📱 জিপে / ফোনপে দিয়ে পেমেন্ট করুন</button></a><button onclick="markPaymentDone()" id="payDoneBtn" disabled style="background:#94a3b8;color:#fff">👉 আগে ফাইল আপলোড করো, তারপর পেমেন্ট কনফার্ম করো</button></div>
+<div class="qr"><b>ধাপ ১: পেমেন্ট করুন - ভিম ইউপিআই</b><br>ইউপিআই আইডি: <b id="upiText">ইউপিআই বসানো হয়নি</b><br>নাম: <b id="upiNameText">-</b><br><br><img id="qrImg" src="" width="180" style="display:none"><div id="qrMsg" style="color:red;font-weight:bold">অ্যাডমিন এখনো ইউপিআই বসায়নি</div><br><a id="upiLink" href=""><button id="payBtn" style="background:#facc15;color:#000;font-size:19px;border:3px solid #000;box-shadow:0 0 15px #facc15">📱 জিপে / ফোনপে দিয়ে পেমেন্ট করার জন্য এখানে টিপুন</button></a><button onclick="markPaymentDone()" id="payDoneBtn" disabled style="background:#94a3b8;color:#fff">👉 আগে ফাইল আপলোড করো, তারপর পেমেন্ট কনফার্ম করো</button></div>
 <div style="background:#dcfce7;border:3px solid #16a34a;padding:15px;border-radius:16px;margin-top:18px;text-align:center">
 <p style="margin:0 0 8px 0;font-size:18px;font-weight:bold;color:#166534">👇 ধাপ ২: সব হয়ে গেলে এখানে চাপ দাও 👇</p>
 <button onclick="placeOrder()" id="mainOrderBtn" disabled class="order-big-btn" style="background:#94a3b8;color:#fff;font-size:22px;padding:18px;border:3px solid #64748b;box-shadow:0 5px 0 #64748b">✅ আগে ফাইল আপলোড করো</button>
@@ -175,7 +175,7 @@ async function placeOrder(){
   document.getElementById('popToken').innerText=tokenNo;
   document.getElementById('popName').innerText=name;
   document.getElementById('popTotal').innerText=total;
-  document.getElementById('popPayment').innerText='⏳ পেমেন্ট Admin Check Korbe';
+  document.getElementById('popPayment').innerText='⏳ পেমেন্ট চেক করা চলছে';
   document.getElementById('popStatus').innerText='⏳ প্রিন্টিং-এ আছে';
   document.getElementById('successPopup').style.display='flex';
   document.getElementById('orderResult').innerHTML=`<div style="background:#dcfce7;padding:12px;border-radius:8px"><b>অর্ডার সফল!</b><br>অর্ডার: <b>${orderId}</b> | টোকেন: <b>${tokenNo}</b><br>মোট: ${total} টাকা | ফাইল Cloudinary-তে যাচ্ছে...</div>`;
