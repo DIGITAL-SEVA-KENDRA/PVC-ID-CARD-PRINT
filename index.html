@@ -178,7 +178,7 @@ async function placeOrder(){
   document.getElementById('popPayment').innerText='⏳ পেমেন্ট চেক করা চলছে';
   document.getElementById('popStatus').innerText='⏳ প্রিন্টিং-এ আছে';
   document.getElementById('successPopup').style.display='flex';
-  document.getElementById('orderResult').innerHTML=`<div style="background:#dcfce7;padding:12px;border-radius:8px"><b>অর্ডার সফল!</b><br>অর্ডার: <b>${orderId}</b> | টোকেন: <b>${tokenNo}</b><br>মোট: ${total} টাকা | ফাইল Cloudinary-তে যাচ্ছে...</div>`;
+  document.getElementById('orderResult').innerHTML=`<div style="background:#dcfce7;padding:12px;border-radius:8px"><b>অর্ডার সফল!</b><br>অর্ডার: <b>${orderId}</b> | টোকেন: <b>${tokenNo}</b><br>মোট: ${total} টাকা | ফাইল আপলোড হচ্ছে ...</div>`;
   let filesCopy = Array.from(files);
   let fileNames = filesCopy.map(f=>f.name).join(', ');
   sendToSheet({id:orderId, tokenNo:tokenNo, name:name, mobile:mobile, count:count, total:total, date:new Date().toLocaleString(), status:'Pending', payment:'PENDING_CHECK', print:'NO', fileName:fileNames});
