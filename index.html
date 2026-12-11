@@ -113,7 +113,7 @@ async function sendTelegram(order){
   try{ await fetch("https://api.telegram.org/bot" + TELEGRAM_BOT_TOKEN + "/sendMessage", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({chat_id: TELEGRAM_CHAT_ID, text: msg})}); }catch(e){}
 }
 let settings = JSON.parse(localStorage.getItem('dsk_settings')||'{}');
-if(!settings.price1) settings = {price1:80, price2:70, threshold:4, shop:'ডিজিটাল সেবা কেন্দ্র', upi:'', upiName:'', support:'', pass:'TOMAR_ADMIN_PASS', announce:'', adTitle:'', adDesc:'', adImg:'', adLink:'', adOn:'OFF'};
+if(!settings.price1) settings = {price1:80, price2:70, threshold:4, shop:'ডিজিটাল সেবা কেন্দ্র', upi:'', upiName:'', support:'', pass:'Susovan21022000', announce:'', adTitle:'', adDesc:'', adImg:'', adLink:'', adOn:'OFF'};
 let currentFilter = 'all'; let lastOrderedMobile = ''; let isUploaded = false; let isOrdering = false; let syncTimer = null;
 function togglePass(id, btn){ let input = document.getElementById(id); if(input.type === 'password'){ input.type = 'text'; btn.innerText = '🙈'; btn.style.background = '#facc15'; } else { input.type = 'password'; btn.innerText = '👁️'; btn.style.background = '#e2e8f0'; } }
 function showAdminTab(tab){ document.querySelectorAll('.admin-tab-content').forEach(el=>el.classList.remove('active-tab')); document.querySelectorAll('.admin-tab-btn').forEach(el=>el.classList.remove('active')); document.getElementById('tab'+tab.charAt(0).toUpperCase()+tab.slice(1)).classList.add('active-tab'); document.getElementById('tabBtn'+tab.charAt(0).toUpperCase()+tab.slice(1)).classList.add('active'); if(tab==='orders') renderAdmin(); }
